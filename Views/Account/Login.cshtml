@@ -1,0 +1,202 @@
+﻿@{
+    ViewData["Title"] = "Welcome Back";
+    Layout = "_LoginLayout";
+}
+
+<style>
+    /* Hide Edge/IE default password reveal and clear buttons */
+    input[type='password']::-ms-reveal,
+    input[type='password']::-ms-clear {
+        display: none;
+    }
+</style>
+
+<div class="form-container animate__animated animate__fadeInDown">
+    <div class="form-card">
+        <img src="/images/NTS LOGO.png" class="w-52 h-52 mx-auto" alt="NTS LOGO" />
+
+        <div class="form-header">
+            <h1 class="form-title">Welcome back</h1>
+            <p class="form-subtitle">Sign in to continue your protection</p>
+        </div>
+
+        <form id="loginForm" method="post" class="space-y-5">
+            @Html.AntiForgeryToken()
+
+            <!-- Error Modal -->
+            <div id="errorModal" class="hidden fixed inset-0 z-50 items-center justify-center">
+                <div class="absolute inset-0 bg-black/50"></div>
+                <div class="relative bg-white rounded-lg shadow-lg w-full max-w-md p-6">
+                    <h3 class="text-lg font-semibold mb-2">Sign in failed</h3>
+                    <div class="text-sm text-gray-700" id="errorModalBody"></div>
+                    <div class="mt-4 text-right">
+                        <button type="button" class="px-4 py-2 bg-black text-white rounded" onclick="closeErrorModal()">Close</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label class="form-label" for="email">Email</label>
+                <div class="input-container">
+                    <i class="fa-regular fa-envelope input-icon"></i>
+                    <input id="email" name="email" class="form-input" placeholder="Enter your email" autocomplete="username" required />
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <div class="input-container relative">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input id="password" name="password" type="password" class="form-input" placeholder="Enter your password" autocomplete="current-password" required />
+                    <button type="button" class="password-toggle" onclick="togglePassword('password', this)">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Remember Me -->
+            <div class="checkbox-container">
+                <input type="checkbox" class="checkbox" id="rememberMe" />
+                <label for="rememberMe">Remember me</label>
+            </div>
+
+            <button type="submit" id="loginSubmit" class="form-button">Sign In</button>
+        </form>
+
+        <div class="divider"><span>Or continue with</span></div>
+
+        <div class="social-buttons">
+            <button class="social-button" style="width:100%">
+                <i class="fa-brands fa-google social-icon"></i>Google
+            </button>
+            <button class="social-button" style="width:100%">
+                <i class="fa-brands fa-facebook-f social-icon"></i>Facebook
+            </button>
+        </div>
+
+        <div class="signin-link">
+            Don't have an account? <a asp-action="Register" asp-controller="Account">Sign up</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        //toggle for password viewing
+            function togglePassword(fieldId, btn) {
+            const field = document.getElementById(fieldId);
+            const icon = btn.querySelector("i");
+
+            if (field.type === "password") {
+                field.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                field.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+
+
+
+        const API_BASE = "https://localhost:7164";
+
+        function openErrorModal(message) {
+            const modal = document.getElementById('errorModal');
+            const body = document.getElementById('errorModalBody');
+            body.innerHTML = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeErrorModal() {
+            const modal = document.getElementById('errorModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        (function hookLoginForm() {
+            const form = document.getElementById("loginForm");
+            const btn = document.getElementById("loginSubmit");
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                btn.disabled = true;
+                btn.innerText = "Signing in...";
+
+        const payload = {
+            username: document.getElementById("email").value.trim(), 
+            password: document.getElementById("password").value,
+        };
+
+
+                try {
+        const response = await fetch(API_BASE + "/api/Auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+
+        if (response.ok) {
+            const data = await response.json();
+
+            if (data?.token) {
+                localStorage.setItem("recoverph_jwt", data.token);
+
+                // Store user info to display in navbar
+                localStorage.setItem("recoverph_user", JSON.stringify({
+                    fullName: data.fullName || "",
+                    displayName: data.displayName || "",
+                    email: data.email || ""
+                }));
+            }
+
+
+                    // redirect based on API respones
+                    switch (data?.nextStep) {
+                        case "profileSetup":
+                            window.location.href = "/Account/Profile";
+                            break;
+                        case "subscription":
+                            window.location.href = "/Account/Subscription";
+                            break;
+                        default:
+                            window.location.href = "/Account/Dashboard";
+                            break;
+
+                    }
+
+                    } else {
+                        let errBody;
+                        try { errBody = await response.json(); }
+                        catch { errBody = { message: "Login failed" }; }
+
+                        if (errBody.errors) {
+                            openErrorModal(errBody.errors.join("<br/>"));
+                        } else {
+                            openErrorModal(errBody.message || JSON.stringify(errBody));
+                        }
+                    }
+                } catch (ex) {
+                    console.error(ex);
+                    openErrorModal("Network error - could not call API.");
+                } finally {
+                    btn.disabled = false;
+                    btn.innerText = "Sign In";
+                }
+            });
+        })();
+
+
+
+    </script>
+}
+
+
+<style>
+
+</style>

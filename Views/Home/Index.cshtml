@@ -1,0 +1,379 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="relative flex flex-col items-center justify-center text-center min-h-screen bg-ghost-white overflow-hidden">
+  
+  @* Background Blob  *@
+
+    <!-- Background pattern -->
+    <div class="absolute inset-0 -z-10 h-full w-full bg-white bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px]"></div>
+
+    <section class="mt-24 md:mt-0 px-4 w-full max-w-7xl sm:px-6 lg:px-8">
+        <div class="flex flex-col-reverse md:flex-row items-center justify-between gap-12 md:gap-20 mx-8 md:mx-12">
+
+            <!-- Left Content -->
+            <div class="flex flex-col items-start text-start w-full animate__animated animate__fadeInLeft">
+                <div class="bg-blue-100 py-1 px-3 rounded-full text-neutral-800 flex items-center gap-2">
+                    <span class="text-sm material-symbols-outlined">verified_user</span>
+                    <p class="text-sm">Gambling blocker</p>
+                </div>
+                <h1 class="text-2xl md:text-5xl font-bold text-[#3768a3] mt-6 mb-4">
+                    Positive Growth Awaits
+                </h1>
+                <p class="text-sm md:text-base text-cadet-gray mb-8 max-w-md">
+                    Your recovery journey starts here. Easily track your progress, celebrate milestones, and stay motivated every step of the way.
+                </p>
+                <div class="flex gap-4 flex-wrap">
+                    <a href="Index">
+                        <img class="h-8 md:h-12 rounded-md hover:scale-105 transition-transform" src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on App Store">
+                    </a>
+                    <a href="Index">
+                        <img class="h-8 md:h-12 rounded-md hover:scale-105 transition-transform" src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Google_Play_Store_badge_EN.svg/2560px-Google_Play_Store_badge_EN.svg.png" alt="Download on Google Play">
+                    </a>
+                </div>
+            </div>
+
+            <!-- Lottie Animation -->
+            <div class="w-full max-w-[300px] md:max-w-[500px] animate__animated animate__fadeInRight">
+                <dotlottie-wc src="https://lottie.host/b132243f-3914-4024-a698-7088483873ab/t1P3J5bm9s.lottie"
+                              speed="1"
+                              autoplay
+                              loop
+                              class="w-full h-full">
+                </dotlottie-wc>
+            </div>
+
+    </div>
+    </section>
+
+
+
+
+    <div class="flex flex-col justify-center animate__animated animate__fadeInUp mt-15 md:mt-30">
+        <p class="text-base md:text-xl text-center text-gray-700 dark:text-white">
+            Trusted by <span class="text-blue-500">2000+</span> customers worldwide
+        </p>
+
+        <!-- Cards Grid: 2 columns on mobile, 4 columns on md screens and up -->
+        <div class="container mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 py-10">
+            <!-- Active Users -->
+            <div class="flex flex-col items-center w-36 md:w-44 p-6 bg-[#f6f7fb] rounded-2xl shadow-neu text-center">
+                <i class="fa-solid fa-user"></i>
+                <div class="text-2xl md:text-3xl font-bold text-[#3768a3] bigNum" data-big-data-val="1000">1250</div>
+                <div class="text-sm md:text-base text-gray-600 mt-2">Active Users</div>
+            </div>
+
+            <!-- Completed Programs -->
+            <div class="flex flex-col items-center w-36 md:w-44 p-6 bg-[#f6f7fb] rounded-2xl shadow-neu text-center">
+                <i class="fa-solid fa-calendar-days"></i>
+                <div class="text-2xl md:text-3xl font-bold text-[#3768a3] smallNum" data-small-data-val="55">450</div>
+                <div class="text-sm md:text-base text-gray-600 mt-2">Completed Programs</div>
+            </div>
+
+            <!-- Total Sessions Logged -->
+            <div class="flex flex-col items-center w-36 md:w-44 p-6 bg-[#f6f7fb] rounded-2xl shadow-neu text-center">
+                <i class="fa-solid fa-pen"></i>
+                <div class="text-2xl md:text-3xl font-bold text-[#3768a3] bigNum" data-big-data-val="8000">8200</div>
+                <div class="text-sm md:text-base text-gray-600 mt-2">Sessions Logged</div>
+            </div>
+
+            <!-- Success Stories -->
+            <div class="flex flex-col items-center w-36 md:w-44 p-6 bg-[#f6f7fb] rounded-2xl shadow-neu text-center">
+                <i class="fa-solid fa-trophy"></i>
+                <div class="text-2xl md:text-3xl font-bold text-[#3768a3] smallNum" data-small-data-val="20">120</div>
+                <div class="text-sm md:text-base text-gray-600 mt-2">Success Stories</div>
+            </div>
+        </div>
+    </div>
+
+        </div>
+
+        <section id="features" class="bg-neutral-50 w-screen pt-5">
+            <div class="max-w-4xl mx-auto px-5 my-16">
+
+                <div class="text-center">
+                    <h2 class="mb-4 text-2xl md:text-3xl font-bold ">Features you'll love</h2>
+                    <p class="text-base md:text-lg max-w-md mx-auto mt-2 text-gray-500">
+                        Designed to support your journey — easy to use, motivating, and focused on progress.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-10 mt-10">
+
+                    @* progress tracking *@
+                    <div class="flex gap-4 items-start">
+                <span class="text-neutral-800 bg-blue-100 p-3 rounded-full">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </span>
+                        <div>
+                            <h3 class="font-semibold text-lg md:text-xl">Progress Tracking</h3>
+                            <p class="mt-1 text-gray-500">
+                                Log daily milestones, habits, and reflections to see how far you’ve come.
+                            </p>
+                        </div>
+                    </div>
+
+                    @* ad blocking *@
+                    <div class="flex gap-4 items-start">
+                <span class="text-neutral-800 bg-blue-100 p-3 rounded-full">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </span>
+                        <div>
+                    <h3 class="font-semibold ttext-lg md:text-xl">Ad Blocking</h3>
+                            <p class="mt-1 text-gray-500">
+                                Enjoy distraction-free browsing with our built-in ad blocking feature. Works seamlessly to stop pop-ups,
+                                banners, and trackers across devices.
+                            </p>
+                        </div>
+                    </div>
+
+                    @* insight *@
+                    <div class="flex gap-4 items-start">
+                <span class="text-neutral-800 bg-blue-100 p-3 rounded-full">
+                            <i class="fa-solid fa-chart-simple"></i>
+                        </span>
+                        <div>
+                    <h3 class="font-semibold text-lg md:text-xl">Personal Insights</h3>
+                            <p class="mt-1 text-gray-500">
+                                Get tailored insights that highlight patterns and celebrate positive growth.
+                            </p>
+                        </div>
+                    </div>
+
+                    @* reminders *@
+                    <div class="flex gap-4 items-start">
+                <span class="text-neutral-800 bg-blue-100 p-3 rounded-full">
+                            <i class="fa-solid fa-alarm-clock"></i>
+                        </span>
+                        <div>
+                    <h3 class="font-semibold text-lg md:text-xl">Motivational Reminders</h3>
+                            <p class="mt-1 text-gray-500">
+                                Stay on track with gentle reminders designed to keep you moving forward.
+                            </p>
+                        </div>
+                    </div>
+
+                    @* secure *@
+                    <div class="flex gap-4 items-start">
+                <span class="text-neutral-800 bg-blue-100 p-3 rounded-full">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <div>
+                    <h3 class="font-semibold text-lg md:text-xl">Secure & Private</h3>
+                            <p class="mt-1 text-gray-500">
+                                Your journey is personal. All your data is kept safe and never shared.
+                            </p>
+                        </div>
+                    </div>
+
+                    @* cross platform *@
+                    <div class="flex gap-4 items-start">
+                <span class="text-neutral-800 bg-blue-100 p-3 rounded-full">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                        </span>
+                        <div>
+                    <h3 class="font-semibold text-lg md:text-xl">Cross-Platform Access</h3>
+                            <p class="mt-1 text-gray-500">
+                                Track your progress anytime, anywhere — works on mobile, tablet, and desktop.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section>
+            <div class="py-16">
+                <div class="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
+                    <!-- Section Header -->
+                    <div class="mb-12 text-center">
+                <h2 class="mb-4 text-2xl md:text-3xl font-bold ">
+                            What Users Are Saying
+                        </h2>
+                <p class="max-w-2xl mx-auto text-base md:text-lg text-gray-600">
+                            Real feedback from teams and creators using our platform
+                        </p>
+                    </div>
+
+                    <!-- Testimonial Cards Grid -->
+                    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        <!-- Testimonial 1 -->
+                        <div class="p-6 bg-white rounded-lg shadow-md transition-transform hover:shadow-lg hover:-translate-y-1">
+                            <div class="flex items-start mb-4">
+                                <img class="w-12 h-12 rounded-full mr-4" src="https://randomuser.me/api/portraits/women/6.jpg" alt="Profile image" />
+                                <div>
+                                    <h3 class="font-bold">John Lopez</h3>
+                                    <p class="text-sm text-gray-500">@@synthgenai</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-700 text-justify">
+                                “RGPH helped me stay consistent with my progress.
+                                I love how simple it is to track my daily milestones.
+                                Seeing everything in one place keeps me motivated to move forward.”
+                            </p>
+                        </div>
+
+                        <!-- Testimonial 2 -->
+                        <div class="p-6 bg-white rounded-lg shadow-md transition-transform hover:shadow-lg hover:-translate-y-1">
+                            <div class="flex items-start mb-4">
+                                <img class="w-12 h-12 rounded-full mr-4" src="https://randomuser.me/api/portraits/men/24.jpg" alt="Profile image" />
+                                <div>
+                                    <h3 class="font-bold">Alisson Burgers</h3>
+                                    <p class="text-sm text-gray-500">@@neuralscribe</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-700 text-justify">
+                                "I didn’t expect an app could make such a big difference.
+                                RGPH made it easy to reflect on how far I’ve come.
+                                The reminders keep me focused and the journey feels lighter."
+                            </p>
+                        </div>
+
+                        <!-- Testimonial 3 -->
+                        <div class="p-6 bg-white rounded-lg shadow-md transition-transform hover:shadow-lg hover:-translate-y-1">
+                            <div class="flex items-start mb-4">
+                                <img class="w-12 h-12 rounded-full mr-4" src="https://randomuser.me/api/portraits/men/54.jpg" alt="Profile image" />
+                                <div>
+                                    <h3 class="font-bold">Ladis Washerum</h3>
+                                    <p class="text-sm text-gray-500">@@quantumwriteai</p>
+                                </div>
+                            </div>
+                            <p class="text-gray-700 text-justify">
+                                "What I appreciate most about RGPH is the clarity.
+                                It turned my small wins into visible progress.
+                                Every update gives me the encouragement to keep going."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+        <section id="pricing" class="bg-neutral-50 w-screen pt-5">
+            <div class="sm:flex sm:flex-col sm:align-center p-10 mt-16">
+        <h2 class="mb-4 text-2xl md:text-3xl font-bold  text-center mb-10">Pricing categories</h2>
+
+@*                 <div class="relative self-center bg-slate-200 rounded-lg p-0.5 flex">
+                    <button type="button"
+                            class="relative w-1/2 rounded-md py-2 text-sm font-medium whitespace-nowrap focus:outline-none sm:w-auto sm:px-8 bg-slate-50 border-slate-50 text-slate-900 shadow-sm">
+                        Monthly billing
+                    </button>
+                    <button type="button"
+                            class="ml-0.5 relative w-1/2 border rounded-md py-2 text-sm font-medium whitespace-nowrap focus:outline-none sm:w-auto sm:px-8 border-transparent text-slate-900">
+                        Yearly billing
+                    </button>
+                </div> *@
+
+                <div class="mt-12 space-y-3 sm:mt-16 sm:space-y-0 sm:grid sm:grid-cols-3 sm:gap-6 md:max-w-5xl md:mx-auto xl:grid-cols-3">
+
+                    <!-- Trial -->
+                    <div class="border border-slate-200 rounded-lg shadow-sm divide-y divide-slate-200">
+                        <div class="p-6">
+                            <h2 class="text-xl leading-6 font-bold text-slate-900">Trial</h2>
+                            <p class="mt-2 text-base text-slate-700 leading-tight">7-day free trial with all Essential features.</p>
+                            <p class="mt-8">
+                                <span class="text-3xl md:text-4xl font-bold text-slate-900 tracking-tighter">₱0</span>
+                                <span class="text-base font-medium text-slate-500">/7 days</span>
+                            </p>
+                            <a href="/sign-up"
+                       class="mt-8 block w-full bg-[#3768a3] transition hover:scale-105 hover:shadow-xl/20 rounded-md py-2 text-sm font-semibold text-white text-center">
+                                Start Trial
+                            </a>
+                        </div>
+                        <div class="pt-6 pb-8 px-6">
+                            <h3 class="text-sm font-bold text-slate-900 tracking-wide uppercase">What's included</h3>
+                            <ul role="list" class="mt-4 space-y-3">
+                                <li class="flex space-x-3">
+                                    <i class="fa-solid fa-check"></i> <span class="text-base text-slate-700">All Essential features</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Essential -->
+                    <div class="border border-slate-200 rounded-lg shadow-sm divide-y divide-slate-200">
+                        <div class="p-6">
+                            <h2 class="text-xl leading-6 font-bold text-slate-900">Essential</h2>
+                            <p class="mt-2 text-base text-slate-700 leading-tight">Affordable plan with all the core features.</p>
+                            <p class="mt-8">
+                        <span class="text-3xl md:text-4xl font-bold text-slate-900 tracking-tighter">₱500</span>
+                                <span class="text-base font-medium text-slate-500">/mo</span>
+                            </p>
+                            <a href="/sign-up"
+                               class="mt-8 block w-full bg-slate-900 rounded-md transition hover:scale-105 hover:shadow-xl/20
+                                py-2 text-sm font-semibold text-white text-center">
+                                Get Essential
+                            </a>
+                        </div>
+                        <div class="pt-6 pb-8 px-6">
+                            <h3 class="text-sm font-bold text-slate-900 tracking-wide uppercase">What's included</h3>
+                            <ul role="list" class="mt-4 space-y-3">
+                                <li class="flex space-x-3"><i class="fa-solid fa-check"></i> <span class="text-base text-slate-700">Ad blocking</span></li>
+                                <li class="flex space-x-3"><i class="fa-solid fa-check"></i> <span class="text-base text-slate-700">Basic analytics</span></li>
+                                <li class="flex space-x-3"><i class="fa-solid fa-check"></i> <span class="text-base text-slate-700">Email support</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Pro -->
+                    <div class="border border-slate-200 rounded-lg shadow-sm divide-y divide-slate-200">
+                        <div class="p-6">
+                            <h2 class="text-xl leading-6 font-bold text-slate-900">Pro</h2>
+                            <p class="mt-2 text-base text-slate-700 leading-tight">For professionals who need more power.</p>
+                            <p class="mt-8">
+                        <span class="text-3xl md:text-4xl font-bold text-slate-900 tracking-tighter">₱1000</span>
+                                <span class="text-base font-medium text-slate-500">/mo</span>
+                            </p>
+                            <a href="/sign-up"
+                               class="mt-8 block w-full bg-slate-900 transition hover:scale-105 hover:shadow-xl/20
+                               rounded-md py-2 text-sm font-semibold text-white text-center">
+                                Get Pro
+                            </a>
+                        </div>
+                        <div class="pt-6 pb-8 px-6">
+                            <h3 class="text-sm font-bold text-slate-900 tracking-wide uppercase">What's included</h3>
+                            <ul role="list" class="mt-4 space-y-3">
+                                <li class="flex space-x-3"><i class="fa-solid fa-check"></i> <span class="text-base text-slate-700">All Essential features</span></li>
+                                <li class="flex space-x-3"><i class="fa-solid fa-check"></i> <span class="text-base text-slate-700">Advanced analytics</span></li>
+                                <li class="flex space-x-3"><i class="fa-solid fa-check"></i> <span class="text-base text-slate-700">Priority support</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </section>
+
+
+<script src="https://unpkg.com/@@lottiefiles/dotlottie-wc@0.6.2/dist/dotlottie-wc.js" type="module"></script>
+
+
+
+<style>
+    .bn46 {
+        width: 140px;
+        height: 40px;
+    }
+
+    .bn45 {
+        width: 140px;
+        height: 40px;
+    }
+
+    .shadow-neu {
+        box-shadow: 8px 8px 16px #d5dcdfff, -8px -8px 16px #ffffff;
+    }
+
+    :root {
+        --animate-delay: 0.8s;
+    }
+</style>
+
+<script>
+        window.onload = function() {
+        window.scrollTo(0, 0);
+    };
+</script>

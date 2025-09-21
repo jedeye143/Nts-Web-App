@@ -1,0 +1,202 @@
+﻿@{
+    ViewData["Title"] = "Register";
+    Layout = "_LoginLayout";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+
+
+<div class="form-container animate__animated animate__fadeInDown">
+    <div class="form-card">
+        @* <button class="back-button" onclick="history.back()"><i class="fa-solid fa-arrow-left"></i></button> *@
+        <img src="/images/NTS LOGO.png" class="w-52 h-52 mx-auto" alt="NTS LOGO" />
+
+        <div class="form-header">
+            <h1 class="form-title">Create Account</h1>
+            <p class="form-subtitle">Start your journey to digital wellness</p>
+        </div>
+
+        <form id="registerForm">
+            <div id="formSummary" class="validation-summary-errors" role="alert"></div>
+
+            <div class="form-group">
+                <label class="form-label" for="email">Email</label>
+                <div class="input-container">
+                    <i class="fa-regular fa-envelope input-icon"></i>
+                    <input id="email" class="form-input" placeholder="Enter your email" autocomplete="username" required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <div class="input-container">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input id="password" type="password" class="form-input" placeholder="Create a password" autocomplete="new-password" required />
+                    <button type="button" class="password-toggle" onclick="togglePassword('password', this)">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="confirmPassword">Confirm Password</label>
+                <div class="input-container">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input id="confirmPassword" type="password" class="form-input" placeholder="Confirm your password" autocomplete="new-password" required />
+                    <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword', this)">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="checkbox-container">
+                <input type="checkbox" class="checkbox" id="termsCheckbox" required />
+                <label for="termsCheckbox">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+            </div>
+
+            <button type="submit" id="registerSubmit" class="form-button">Create Account</button>
+        </form>
+
+        <div class="divider"><span>Or continue with</span></div>
+
+        <div class="social-buttons">
+            <button class="social-button" style="width:100%">
+                <i class="fa-brands fa-google social-icon"></i>Google
+            </button>
+            <button class="social-button" style="width:100%">
+                <i class="fa-brands fa-facebook-f social-icon"></i>Facebook
+            </button>
+        </div>
+
+        <div class="signin-link">
+            Already have an account? <a asp-action="Login" asp-controller="Account">Sign in</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    //toggle for password viewing
+    function togglePassword(fieldId, btn) {
+        const field = document.getElementById(fieldId);
+        const icon = btn.querySelector("i");
+
+        if (field.type === "password") {
+            field.type = "text";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+        } else {
+            field.type = "password";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+        }
+    }
+
+
+
+    (() => {
+        const API_BASE = "https://localhost:7164";
+        const registerForm = document.getElementById("registerForm");
+        const submitBtn = document.getElementById("registerSubmit");
+        const summary = document.getElementById("formSummary");
+
+        function clearErrors() { summary.textContent = ""; }
+        function showError(msg) { summary.textContent += msg + "\n"; }
+
+        registerForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearErrors();
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Signing up...";
+
+            const payload = {
+                email: document.getElementById("email").value.trim(),
+                password: document.getElementById("password").value,
+            };
+
+            if (payload.password !== document.getElementById("confirmPassword").value) {
+                showError("Passwords do not match.");
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Create Account";
+                return;
+            }
+
+
+         try {
+        const response = await fetch(API_BASE + "/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+
+            if (data?.token) {
+                localStorage.setItem("recoverph_jwt", data.token);
+
+                // Store user info to display in navbar
+                localStorage.setItem("recoverph_user", JSON.stringify({
+                    fullName: data.fullName || "",
+                    displayName: data.displayName || "",
+                    email: data.email || ""
+                }));
+            }
+            // redirect based on API response
+            switch (data?.nextStep) {
+                case "profileSetup":
+                    window.location.href = "/Account/Profile";
+                    break;
+                case "subscription":
+                    window.location.href = "/Account/Subscription";
+                    break;
+                default:
+                    window.location.href = "/Account/Dashboard";
+                    break;
+            }
+
+        } else {
+            let errorBody;
+            try {
+                errorBody = await response.json();
+            } catch {
+                errorBody = { message: "Registration failed" };
+            }
+
+            if (errorBody.errors) {
+                if (Array.isArray(errorBody.errors)) {
+                    errorBody.errors.forEach(e => showError(e.description ?? e));
+                } else if (typeof errorBody.errors === "object") {
+                    Object.keys(errorBody.errors).forEach(k => {
+                        const msgs = errorBody.errors[k];
+                        if (Array.isArray(msgs)) msgs.forEach(m => showError(m));
+                        else showError(msgs);
+                    });
+                } else {
+                    showError(errorBody.errors);
+                }
+            } else if (errorBody.message) {
+                if (errorBody.message.toLowerCase().includes("email")) {
+                    showError("An account with this email already exists.");
+                } else {
+                    showError(errorBody.message);
+                }
+            } else {
+                showError("Registration failed. Please try again.");
+            }
+        }
+    }
+
+            catch (exception) {
+                console.error(exception);
+                showError("Network error - could not call API.");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Create Account";
+            }
+        });
+    })();
+
+
+</script>
+

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+	<ItemGroup>
+		<!-- Exclude Tailwind input CSS file -->
+		<None Remove="wwwroot\css\input.css" />
+		<None Include="wwwroot\css\input.css" />
+
+		<!-- Exclude compiled Tailwind output CSS -->
+		<Content Remove="wwwroot\css\tailwind.css" />
+		<None Include="wwwroot\css\tailwind.css" />
+	</ItemGroup>
+
+
+	<ItemGroup>
+    <Content Include="Controllers\AccountController.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.7" />
+  </ItemGroup>
+
+</Project>

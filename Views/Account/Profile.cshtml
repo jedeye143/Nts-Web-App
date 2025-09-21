@@ -1,0 +1,143 @@
+﻿@{
+    ViewData["Title"] = "Profile";
+    Layout = "_LoginLayout";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<div class="form-container">
+    <div class="form-card">
+        <img src="/images/NTS LOGO.png" class="w-52 h-52 mx-auto" alt="NTS LOGO" />
+
+        <div class="form-header">
+            <h1 class="form-title">Complete Your Profile</h1>
+            <p class="form-subtitle">Help us personalize your protection experience</p>
+        </div>
+
+        <form id="profileForm">
+
+            <div class="form-group">
+                <label class="form-label" for="fullName">Full Name</label>
+                <div class="input-container">
+                    <i class="fa-regular fa-id-card input-icon"></i>
+                    <input id="fullName" class="form-input" placeholder="Enter your full name" required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="displayName">Display Name</label>
+                <div class="input-container">
+                    <i class="fa-regular fa-user input-icon"></i>
+                    <input id="displayName" class="form-input" placeholder="Enter your display name" required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="phoneNumber">Phone Number</label>
+                <div class="input-container">
+                    <i class="fa-solid fa-phone input-icon"></i>
+                    <input id="phoneNumber" type="tel" class="form-input" placeholder="Enter your phone number" required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="dob">Date of Birth</label>
+                <div class="input-container">
+                    <i class="fa-regular fa-calendar input-icon"></i>
+                    <input id="birthDate" type="date" class="form-input" placeholder="mm/dd/yyyy" required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="gender">Gender</label>
+                <div class="input-container ">
+                    <i class="fa-solid fa-venus-mars input-icon"></i>
+                    <select id="gender" class="form-input" required>
+                        <option value="" disabled selected>Select your gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                        <option value="preferNotSay">Prefer not to say</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" id="profileSubmit" class="form-button">Complete Setup</button>
+        </form>
+    </div>
+</div>
+
+        @section Scripts {
+        <script>
+
+
+
+
+            const API_BASE = "https://localhost:7164";
+
+            (function hookProfileForm() {
+                const form = document.getElementById("profileForm");
+                const btn = document.getElementById("profileSubmit");
+
+                form.addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    btn.disabled = true;
+                    btn.innerText = "Saving...";
+
+                    const payload = {
+                        fullName: document.getElementById("fullName").value.trim(),
+                        displayName: document.getElementById("displayName").value.trim(),
+                        phoneNumber: document.getElementById("phoneNumber").value.trim(),
+                        birthDate: document.getElementById("birthDate").value, // yyyy-mm-dd
+                        gender: document.getElementById("gender").value
+                    };
+
+                    try {
+                        const token = localStorage.getItem("recoverph_jwt");
+                
+                        if (!token) {
+                            openErrorModal("Not signed in. Please log in again.");
+                            return;
+                        }
+                
+                        const res = await fetch(API_BASE + "/api/Profile/setup", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": `Bearer ${token}`
+                            },
+                            body: JSON.stringify(payload)
+                        });
+
+
+                        if (res.ok) {
+                            const data = await res.json();
+                            console.log("Profile setup response:", data);
+
+                            // redirect to dashboard for now. Change to subscription type!!! 
+                            window.location.href = "/Account/Dashboard";
+                        } else {
+                            let errBody;
+                            try { errBody = await res.json(); }
+                            catch { errBody = { message: "Profile setup failed" }; }
+
+                            if (errBody.errors) {
+                                openErrorModal(errBody.errors.join("<br/>"));
+                            } else {
+                                openErrorModal(errBody.message || JSON.stringify(errBody));
+                            }
+                        }
+                    } catch (ex) {
+                        console.error(ex);
+                        openErrorModal("Network error - could not call API.");
+                    } finally {
+                        btn.disabled = false;
+                        btn.innerText = "Complete Setup";
+                    }
+                });
+            })();
+    </script>
+}
+
+
+
