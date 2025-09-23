@@ -75,6 +75,10 @@
 
             const API_BASE = "https://localhost:7164";
 
+            function openErrorModal(message) {
+                alert("Error: " + message); // Simple alert for now
+            }
+
             (function hookProfileForm() {
                 const form = document.getElementById("profileForm");
                 const btn = document.getElementById("profileSubmit");
@@ -114,8 +118,18 @@
                             const data = await res.json();
                             console.log("Profile setup response:", data);
 
-                            // redirect to dashboard for now. Change to subscription type!!! 
-                            window.location.href = "/Account/Dashboard";
+                            // redirect based on API response
+                            switch (data?.nextStep) {
+                                case "subscription":
+                                    window.location.href = "/PremiumJourney";
+                                    break;
+                                case "dashboard":
+                                    window.location.href = "/Account/Dashboard";
+                                    break;
+                                default:
+                                    window.location.href = "/PremiumJourney";
+                                    break;
+                            }
                         } else {
                             let errBody;
                             try { errBody = await res.json(); }

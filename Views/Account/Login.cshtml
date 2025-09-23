@@ -78,6 +78,8 @@
 
         <div class="signin-link">
             Don't have an account? <a asp-action="Register" asp-controller="Account">Sign up</a>
+            <br />
+            <a asp-action="ForgotPassword" asp-controller="Account" class="underline text-blue-600">Forgot password?</a>
         </div>
     </div>
 </div>
@@ -162,7 +164,7 @@
                             window.location.href = "/Account/Profile";
                             break;
                         case "subscription":
-                            window.location.href = "/Account/Subscription";
+                            window.location.href = "/PremiumJourney";
                             break;
                         default:
                             window.location.href = "/Account/Dashboard";

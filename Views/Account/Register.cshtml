@@ -109,8 +109,10 @@
             submitBtn.disabled = true;
             submitBtn.innerText = "Signing up...";
 
+            const emailValue = document.getElementById("email").value.trim();
             const payload = {
-                email: document.getElementById("email").value.trim(),
+                username: emailValue, // API expects Username
+                email: emailValue,
                 password: document.getElementById("password").value,
             };
 

@@ -1,0 +1,375 @@
+@{
+    ViewData["Title"] = "Payment Details";
+    Layout = "~/Views/Shared/_PremiumJourneyLayout.cshtml";
+}
+
+<!-- Stepper -->
+@await Html.PartialAsync("_Stepper", 3)
+
+<!-- Payment Details Section -->
+<div class="w-full px-4 pt-4">
+    <!-- Dynamic Section Title based on payment method -->
+    <div class="text-center mb-6" id="payment-header">
+        <!-- This will be populated by JavaScript based on payment method -->
+    </div>
+
+    <!-- Dynamic Payment Content -->
+    <div id="payment-content" class="pb-32 w-full">
+        <!-- This will be populated by JavaScript based on payment method -->
+    </div>
+</div>
+
+<!-- Bottom Action Bar -->
+<div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 py-4 px-4">
+    <button id="continue-button" class="bg-gray-300 text-gray-500 font-bold px-8 py-4 rounded-lg transition-all duration-200 w-full" disabled onclick="continueToNextStep()">Complete Payment</button>
+</div>
+
+@section Scripts {
+    <script>
+        let selectedPaymentMethod = '';
+        let selectedPlan = '';
+        let selectedBilling = '';
+
+        function loadPaymentMethod() {
+            const urlParams = new URLSearchParams(window.location.search);
+            selectedPaymentMethod = urlParams.get('payment') || 'card';
+            selectedPlan = urlParams.get('plan') || 'essential';
+            selectedBilling = urlParams.get('billing') || 'monthly';
+
+            // Guard: if free plan, skip payment details
+            if (selectedPlan === 'free') {
+                alert('Payment is not required for Free Trial. Redirecting to success.');
+                window.location.href = '/PremiumJourney/FreeTrialSuccess';
+                return;
+            }
+
+            renderPaymentUI();
+        }
+
+        function renderPaymentUI() {
+            const header = document.getElementById('payment-header');
+            const content = document.getElementById('payment-content');
+            const button = document.getElementById('continue-button');
+
+            switch(selectedPaymentMethod) {
+                case 'paymaya':
+                    renderPayMayaUI(header, content, button);
+                    break;
+                case 'gcash':
+                    renderGCashUI(header, content, button);
+                    break;
+                case 'card':
+                default:
+                    renderCardUI(header, content, button);
+                    break;
+            }
+        }
+
+        function renderPayMayaUI(header, content, button) {
+            header.innerHTML = `
+                <div class="flex flex-col items-center">
+                    <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-wallet text-2xl text-green-600"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">PayMaya Payment</h2>
+                    <p class="text-gray-600">Enter your PayMaya registered mobile number</p>
+                </div>
+            `;
+
+            content.innerHTML = `
+                <!-- Alert Box -->
+                <div class="bg-gray-100 rounded-lg p-4 mb-6 flex items-start space-x-3 w-full">
+                    <div class="w-6 h-6 bg-gray-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <i class="fas fa-exclamation text-white text-xs"></i>
+                    </div>
+                    <p class="text-gray-700 text-sm">Ensure your PayMaya account has sufficient balance or a linked card for the subscription fee.</p>
+                </div>
+
+                <!-- PayMaya Information Card -->
+                <div class="bg-white border border-gray-200 rounded-xl p-8 shadow-sm w-full">
+                    <!-- Header -->
+                    <div class="flex items-center space-x-2 mb-8">
+                        <i class="fas fa-wallet text-green-600"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">PayMaya Information</h3>
+                    </div>
+
+                    <!-- Mobile Number Input -->
+                    <div class="mb-8">
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Mobile Number</label>
+                        <input type="tel" id="mobile-number" placeholder="09xxxxxxxxx" maxlength="11" inputmode="numeric" pattern="\\d*" 
+                               class="w-full px-4 py-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white text-lg">
+                        <p class="text-sm text-gray-500 mt-2">Enter your 11-digit PayMaya number (starts with 09)</p>
+                    </div>
+
+                    <!-- How it works -->
+                    <div class="bg-green-50 rounded-lg p-6 mb-8">
+                        <h4 class="text-sm font-semibold text-gray-800 mb-4">How it works:</h4>
+                        <ol class="text-sm text-gray-700 space-y-2">
+                            <li>1. You'll receive an SMS notification for payment approval</li>
+                            <li>2. Open PayMaya app and confirm the transaction</li>
+                            <li>3. Payment will be deducted from your wallet or linked card</li>
+                            <li>4. Your subscription will be activated instantly</li>
+                        </ol>
+                    </div>
+
+                    <!-- Security Statement -->
+                    <div class="flex items-center space-x-2 text-sm text-gray-600">
+                        <i class="fas fa-lock text-gray-500"></i>
+                        <span>Protected by PayMaya's advanced security measures</span>
+                    </div>
+                </div>
+            `;
+
+            button.textContent = 'Continue with PayMaya';
+            button.classList.remove('bg-gray-300', 'text-gray-500');
+            button.classList.add('bg-black', 'text-white', 'hover:bg-gray-800', 'w-full', 'py-4', 'rounded-lg', 'font-bold');
+            button.disabled = true;
+
+            // Add event listener for mobile number input (digits only, max 11, must start with 09)
+            document.getElementById('mobile-number').addEventListener('input', function() {
+                let digitsOnly = this.value.replace(/\D/g, '');
+                if (digitsOnly.length > 11) digitsOnly = digitsOnly.substring(0, 11);
+                this.value = digitsOnly;
+
+                const isValidMobile = /^09\d{9}$/.test(digitsOnly);
+
+                if (isValidMobile) {
+                    button.disabled = false;
+                    button.classList.remove('bg-gray-300', 'text-gray-500');
+                    button.classList.add('bg-black', 'text-white', 'hover:bg-gray-800');
+                } else {
+                    button.disabled = true;
+                    button.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800');
+                    button.classList.add('bg-gray-300', 'text-gray-500');
+                }
+            });
+        }
+
+        function renderGCashUI(header, content, button) {
+            header.innerHTML = `
+                <div class="flex flex-col items-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-mobile-alt text-2xl text-blue-600"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">GCash Payment</h2>
+                    <p class="text-gray-600">Enter your GCash registered mobile number</p>
+                </div>
+            `;
+
+            content.innerHTML = `
+                <!-- Alert Box -->
+                <div class="bg-gray-100 rounded-lg p-4 mb-6 flex items-start space-x-3 w-full">
+                    <div class="w-6 h-6 bg-gray-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <i class="fas fa-exclamation text-white text-xs"></i>
+                    </div>
+                    <p class="text-gray-700 text-sm">Make sure your GCash account has sufficient balance for the subscription fee.</p>
+                </div>
+
+                <!-- GCash Information Card -->
+                <div class="bg-white border border-gray-200 rounded-xl p-8 shadow-sm w-full">
+                    <!-- Header -->
+                    <div class="flex items-center space-x-2 mb-8">
+                        <i class="fas fa-mobile-alt text-blue-600"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">GCash Information</h3>
+                    </div>
+
+                    <!-- Mobile Number Input -->
+                    <div class="mb-8">
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Mobile Number</label>
+                        <input type="tel" id="mobile-number" placeholder="09xxxxxxxxx" maxlength="11" inputmode="numeric" pattern="\\d*" 
+                               class="w-full px-4 py-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-lg">
+                        <p class="text-sm text-gray-500 mt-2">Enter your 11-digit GCash number (starts with 09)</p>
+                    </div>
+
+                    <!-- How it works -->
+                    <div class="bg-blue-50 rounded-lg p-6 mb-8">
+                        <h4 class="text-sm font-semibold text-gray-800 mb-4">How it works:</h4>
+                        <ol class="text-sm text-gray-700 space-y-2">
+                            <li>1. You'll receive a payment request on your GCash app</li>
+                            <li>2. Open GCash and approve the payment</li>
+                            <li>3. Your subscription will be activated immediately</li>
+                        </ol>
+                    </div>
+
+                    <!-- Security Statement -->
+                    <div class="flex items-center space-x-2 text-sm text-gray-600">
+                        <i class="fas fa-lock text-gray-500"></i>
+                        <span>Secured by GCash's encryption technology</span>
+                    </div>
+                </div>
+
+                
+            `;
+
+            button.textContent = 'Continue with GCash';
+            button.classList.remove('bg-gray-300', 'text-gray-500');
+            button.classList.add('bg-black', 'text-white', 'hover:bg-gray-800', 'w-full', 'py-4', 'rounded-lg', 'font-bold');
+            button.disabled = true;
+
+            // Add event listener for mobile number input (digits only, max 11, must start with 09)
+            document.getElementById('mobile-number').addEventListener('input', function() {
+                let digitsOnly = this.value.replace(/\D/g, '');
+                if (digitsOnly.length > 11) digitsOnly = digitsOnly.substring(0, 11);
+                this.value = digitsOnly;
+
+                const isValidMobile = /^09\d{9}$/.test(digitsOnly);
+
+                if (isValidMobile) {
+                    button.disabled = false;
+                    button.classList.remove('bg-gray-300', 'text-gray-500');
+                    button.classList.add('bg-black', 'text-white', 'hover:bg-gray-800');
+                } else {
+                    button.disabled = true;
+                    button.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800');
+                    button.classList.add('bg-gray-300', 'text-gray-500');
+                }
+            });
+        }
+
+        function renderCardUI(header, content, button) {
+            header.innerHTML = `
+                <div class="flex flex-col items-center">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Card Details</h2>
+                    <p class="text-gray-600">Enter your debit or credit card information</p>
+                </div>
+            `;
+
+            content.innerHTML = `
+                <!-- Payment Information Card -->
+                <div class="bg-white border border-gray-200 rounded-xl p-8 w-full shadow-sm">
+                    <!-- Header -->
+                    <div class="flex items-center space-x-2 mb-8">
+                        <i class="fas fa-credit-card text-gray-800 text-lg"></i>
+                        <h3 class="text-lg font-bold text-gray-800">Payment Information</h3>
+    </div>
+
+        <form id="payment-form" class="space-y-6">
+                        <!-- Cardholder Name -->
+                        <div>
+                            <label class="block text-sm font-bold text-gray-800 mb-3">Cardholder Name</label>
+                            <input type="text" id="cardholder-name" placeholder="Enter full name as shown on card" 
+                                   class="w-full px-4 py-4 border border-gray-300 rounded-lg bg-gray-50 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors text-lg">
+                        </div>
+
+            <!-- Card Number -->
+            <div>
+                            <label class="block text-sm font-bold text-gray-800 mb-3">Card Number</label>
+                <input type="text" id="card-number" placeholder="1234 5678 9012 3456" 
+                                   class="w-full px-4 py-4 border border-gray-300 rounded-lg bg-gray-50 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors text-lg"
+                                   maxlength="19">
+            </div>
+
+            <!-- Expiry and CVV -->
+                        <div class="grid grid-cols-2 gap-6">
+                <div>
+                                <label class="block text-sm font-bold text-gray-800 mb-3">Expiry Date</label>
+                    <input type="text" id="expiry" placeholder="MM/YY" 
+                                       class="w-full px-4 py-4 border border-gray-300 rounded-lg bg-gray-50 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors text-lg"
+                                       maxlength="5">
+                </div>
+                <div>
+                                <label class="block text-sm font-bold text-gray-800 mb-3">CVV</label>
+                    <input type="text" id="cvv" placeholder="123" 
+                                       class="w-full px-4 py-4 border border-gray-300 rounded-lg bg-gray-50 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors text-lg"
+                                       maxlength="4">
+                </div>
+            </div>
+
+                        <!-- Security Message Bar -->
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mt-6">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-lock text-gray-600"></i>
+                                <span class="text-sm text-gray-700 font-medium">Your payment information is encrypted and secure</span>
+            </div>
+            </div>
+        </form>
+    </div>
+            `;
+
+            button.textContent = 'Continue to Review';
+            button.classList.remove('bg-gray-300', 'text-gray-500');
+            button.classList.add('bg-black', 'text-white', 'hover:bg-gray-800', 'w-full', 'py-4', 'rounded-lg', 'font-bold');
+            button.disabled = true;
+
+            // Add form validation for card payment
+            setTimeout(() => {
+                const inputs = document.querySelectorAll('#payment-form input');
+                inputs.forEach(input => {
+                    input.addEventListener('input', validateCardForm);
+                    if (input.id === 'card-number') {
+                        input.addEventListener('input', formatCardNumber);
+                    }
+                    if (input.id === 'expiry') {
+                        input.addEventListener('input', formatExpiryDate);
+                    }
+                });
+                validateCardForm();
+            }, 100);
+        }
+
+        function formatCardNumber(e) {
+            let value = e.target.value.replace(/\s/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            if (formattedValue.length > 19) {
+                formattedValue = formattedValue.substring(0, 19);
+            }
+            e.target.value = formattedValue;
+        }
+
+        function formatExpiryDate(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        }
+
+        function validateCardForm() {
+            const cardNumber = document.getElementById('card-number')?.value.replace(/\s/g, '') || '';
+            const expiry = document.getElementById('expiry')?.value.trim() || '';
+            const cvv = document.getElementById('cvv')?.value.trim() || '';
+            const cardholderName = document.getElementById('cardholder-name')?.value.trim() || '';
+
+            const button = document.getElementById('continue-button');
+            
+            // More lenient validation for better UX
+            const isCardNumberValid = cardNumber.length >= 13 && /^\d+$/.test(cardNumber);
+            const isExpiryValid = expiry.length === 5 && /^\d{2}\/\d{2}$/.test(expiry);
+            const isCvvValid = cvv.length >= 3 && /^\d+$/.test(cvv);
+            const isNameValid = cardholderName.length >= 2;
+            
+            if (isCardNumberValid && isExpiryValid && isCvvValid && isNameValid) {
+                button.disabled = false;
+                button.classList.remove('bg-gray-300', 'text-gray-500');
+                button.classList.add('bg-black', 'text-white', 'hover:bg-gray-800');
+            } else {
+                button.disabled = true;
+                button.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800');
+                button.classList.add('bg-gray-300', 'text-gray-500');
+            }
+        }
+
+        function continueToNextStep() {
+            const button = document.getElementById('continue-button');
+            
+            if (button.disabled) return;
+
+                // Add loading animation
+            const originalText = button.textContent;
+                button.textContent = 'Processing...';
+                button.disabled = true;
+                
+                // Simulate payment processing
+                setTimeout(() => {
+                    // Navigate to Step 4 (Review)
+                window.location.href = `/PremiumJourney/Step4?plan=${selectedPlan}&billing=${selectedBilling}&payment=${selectedPaymentMethod}`;
+                }, 2000);
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPaymentMethod();
+        });
+    </script>
+}
+

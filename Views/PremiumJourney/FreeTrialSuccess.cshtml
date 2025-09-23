@@ -1,0 +1,130 @@
+@{
+    ViewData["Title"] = "Free Trial Success";
+    Layout = "~/Views/Shared/_PremiumJourneyLayout.cshtml";
+}
+
+<div class="bg-white min-h-screen flex items-center justify-center relative">
+    <!-- Pink line on the right edge -->
+    <div class="absolute right-0 top-0 bottom-0 w-1 bg-pink-200"></div>
+    
+    <div class="max-w-md w-full mx-4">
+        <!-- Success Icon -->
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check text-3xl text-green-600"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Free Trial Started!</h1>
+            <p class="text-gray-600">Your 7 days free trial is now active. Enjoy full access!</p>
+        </div>
+
+        <!-- Free Trial Details Card -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-4">
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">Free Trial</h2>
+            <div class="text-2xl font-bold text-green-600 mb-2">Free</div>
+            <div class="text-gray-600 mb-4">for 7 days</div>
+            <div class="border-t border-gray-200 pt-4">
+                <div class="flex items-center text-sm text-gray-500">
+                    <i class="fas fa-calendar-alt mr-2"></i>
+                    <span id="trial-ends-text">Trial ends on</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- What happens next Card -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">What happens next?</h2>
+            <ul class="space-y-2">
+                <li class="flex items-center text-sm text-gray-600">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    <span>You now have access to essential features</span>
+                </li>
+                <li class="flex items-center text-sm text-gray-600">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    <span>Your trial will end in 7 days, then account will be restricted</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-3">
+            <button onclick="goToDashboard()" class="w-full bg-black text-white py-3 px-4 rounded-lg font-semibold flex items-center justify-center hover:bg-gray-800 transition-colors">
+                <i class="fas fa-home mr-2"></i>
+                Go to Dashboard
+            </button>
+            <button onclick="downloadReceipt()" class="w-full bg-white text-gray-900 py-3 px-4 rounded-lg font-semibold border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors">
+                <i class="fas fa-download mr-2"></i>
+                Download Receipt
+            </button>
+        </div>
+
+        <!-- Support Link -->
+        <div class="text-center mt-6">
+            <p class="text-sm text-gray-500">
+                Need help? <a href="#" class="text-blue-600 hover:text-blue-800">Contact our support team</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const API_BASE = "https://localhost:7164";
+
+        async function goToDashboard() {
+            try {
+                const token = localStorage.getItem("recoverph_jwt");
+                
+                if (!token) {
+                    window.location.href = '/Account/Login';
+                    return;
+                }
+
+                // Update subscription status to "free"
+                const response = await fetch(API_BASE + "/api/Profile/subscription", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        subscriptionType: "free"
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log("Subscription updated:", data);
+                    
+                    // Redirect to dashboard
+                    window.location.href = '/Account/Dashboard';
+                } else {
+                    console.error("Failed to update subscription");
+                    // Still redirect to dashboard even if API call fails
+                    window.location.href = '/Account/Dashboard';
+                }
+            } catch (error) {
+                console.error("Error updating subscription:", error);
+                // Still redirect to dashboard even if API call fails
+                window.location.href = '/Account/Dashboard';
+            }
+        }
+
+        function downloadReceipt() {
+            // Implement receipt download logic
+            alert('Receipt download functionality would be implemented here');
+        }
+
+        // Store trial end in local storage and render
+        (function setTrialEnd(){
+            const now = new Date();
+            const trialEnds = new Date(now.getTime() + 7*24*60*60*1000);
+            localStorage.setItem('recoverph_trialEndsAt', trialEnds.toISOString());
+            localStorage.setItem('recoverph_subscription', JSON.stringify({ plan: 'free', billing: 'trial' }));
+            const el = document.getElementById('trial-ends-text');
+            if (el) {
+                const formatted = trialEnds.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' });
+                el.textContent = 'Trial ends on ' + formatted;
+            }
+        })();
+    </script>
+}

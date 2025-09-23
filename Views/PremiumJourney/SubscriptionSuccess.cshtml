@@ -1,0 +1,177 @@
+@{
+    ViewData["Title"] = "Subscription Success";
+    Layout = "~/Views/Shared/_PremiumJourneyLayout.cshtml";
+    var plan = ViewBag.Plan as string ?? "Essential";
+}
+
+<div class="bg-white min-h-screen flex items-center justify-center relative">
+    <!-- Pink line on the right edge -->
+    <div class="absolute right-0 top-0 bottom-0 w-1 bg-pink-200"></div>
+    
+    <div class="max-w-md w-full mx-4">
+        <!-- Success Icon -->
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check text-3xl text-green-600"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Subscription Successful!</h1>
+            <p class="text-gray-600">Your premium subscription is now active. Welcome to RecoverPH!</p>
+        </div>
+
+        <!-- Subscription Details Card -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-4">
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">Subscription Details</h2>
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Plan:</span>
+                    <span class="font-medium" id="subscription-plan">Essential Account</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Billing:</span>
+                    <span class="font-medium" id="subscription-billing">Monthly</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Next billing:</span>
+                    <span class="font-medium" id="next-billing">@DateTime.Now.AddMonths(1).ToString("MMM dd, yyyy")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- What's Next Card -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">What's next?</h2>
+            <ul class="space-y-2">
+                <li class="flex items-center text-sm text-gray-600">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    <span>Access all premium features immediately</span>
+                </li>
+                <li class="flex items-center text-sm text-gray-600">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    <span>Set up your recovery goals and preferences</span>
+                </li>
+                <li class="flex items-center text-sm text-gray-600">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    <span>Join our supportive community</span>
+                </li>
+                <li class="flex items-center text-sm text-gray-600">
+                    <i class="fas fa-check text-green-600 mr-2"></i>
+                    <span>Download the mobile app for on-the-go access</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-3">
+            <button onclick="goToDashboard()" class="w-full bg-black text-white py-3 px-4 rounded-lg font-semibold flex items-center justify-center hover:bg-gray-800 transition-colors">
+                <i class="fas fa-home mr-2"></i>
+                Go to Dashboard
+            </button>
+            <button onclick="downloadReceipt()" class="w-full bg-white text-gray-900 py-3 px-4 rounded-lg font-semibold border border-gray-300 flex items-center justify-center hover:bg-gray-50 transition-colors">
+                <i class="fas fa-download mr-2"></i>
+                Download Receipt
+            </button>
+        </div>
+
+        <!-- Support Link -->
+        <div class="text-center mt-6">
+            <p class="text-sm text-gray-500">
+                Need help? <a href="#" class="text-blue-600 hover:text-blue-800">Contact our support team</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const API_BASE = "https://localhost:7164";
+
+        function loadSubscriptionDetails() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const plan = urlParams.get('plan') || 'essential';
+            const billing = urlParams.get('billing') || 'monthly';
+
+            // Update subscription details
+            const planElement = document.getElementById('subscription-plan');
+            const billingElement = document.getElementById('subscription-billing');
+            const nextBillingElement = document.getElementById('next-billing');
+
+            if (plan === 'essential') {
+                planElement.textContent = 'Essential Account';
+                billingElement.textContent = billing === 'monthly' ? 'Monthly' : 'Yearly';
+            } else if (plan === 'premium') {
+                planElement.textContent = 'Premium Account';
+                billingElement.textContent = 'Yearly';
+            }
+
+            // Calculate next billing date
+            const nextBilling = new Date();
+            if (billing === 'monthly') {
+                nextBilling.setMonth(nextBilling.getMonth() + 1);
+            } else {
+                nextBilling.setFullYear(nextBilling.getFullYear() + 1);
+            }
+            nextBillingElement.textContent = nextBilling.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: '2-digit' 
+            });
+
+            // Persist renewal info on client for dashboard display
+            localStorage.setItem('recoverph_nextRenewalAt', nextBilling.toISOString());
+            localStorage.setItem('recoverph_subscription', JSON.stringify({ plan: plan, billing: billing }));
+        }
+
+        async function goToDashboard() {
+            try {
+                const token = localStorage.getItem("recoverph_jwt");
+                
+                if (!token) {
+                    window.location.href = '/Account/Login';
+                    return;
+                }
+
+                // Get the selected plan from URL parameters
+                const urlParams = new URLSearchParams(window.location.search);
+                const plan = urlParams.get('plan') || 'essential';
+                
+                // Update subscription status
+                const response = await fetch(API_BASE + "/api/Profile/subscription", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        subscriptionType: plan
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log("Subscription updated:", data);
+                    
+                    // Redirect to dashboard
+                    window.location.href = '/Account/Dashboard';
+                } else {
+                    console.error("Failed to update subscription");
+                    // Still redirect to dashboard even if API call fails
+                    window.location.href = '/Account/Dashboard';
+                }
+            } catch (error) {
+                console.error("Error updating subscription:", error);
+                // Still redirect to dashboard even if API call fails
+                window.location.href = '/Account/Dashboard';
+            }
+        }
+
+        function downloadReceipt() {
+            // Implement receipt download logic
+            alert('Receipt download functionality would be implemented here');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSubscriptionDetails();
+        });
+    </script>
+}

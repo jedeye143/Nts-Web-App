@@ -1,0 +1,427 @@
+@{
+    ViewData["Title"] = "Subscribe to Premium";
+    Layout = "~/Views/Shared/_PremiumJourneyLayout.cshtml";
+}
+
+<!-- Stepper -->
+@await Html.PartialAsync("_Stepper", 1)
+
+<!-- Plans Section -->
+<div class="w-full px-4 pt-4 pb-32">
+    <!-- Section Title -->
+    <div class="text-center mb-6">
+        <h2 class="text-3xl font-bold text-black mb-2">Choose Your Plan</h2>
+        <p class="text-gray-600">Select the perfect plan for your needs</p>
+    </div>
+
+    <!-- Free Trial Tag -->
+    <div class="flex justify-center mb-6">
+        <div class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium flex items-center space-x-1">
+            <i class="fas fa-clock text-xs"></i>
+            <span>Free Trial</span>
+        </div>
+    </div>
+
+    <!-- Free Trial Plan (Selected) -->
+    <div class="w-full border-2 border-black rounded-xl p-6 relative mb-6 cursor-pointer" onclick="selectPlan('free')" id="free-plan">
+        <!-- Selection indicator -->
+        <div class="absolute top-4 right-4 w-6 h-6 bg-black rounded-full flex items-center justify-center plan-checkmark">
+            <i class="fas fa-check text-white text-sm"></i>
+        </div>
+        
+        <h2 class="text-2xl font-bold text-black mb-2">Free Trial</h2>
+        <p class="text-lg text-green-600 font-semibold mb-4">Free for 7 days</p>
+        
+        <ul class="space-y-3 mb-4">
+            <li class="flex items-center space-x-2">
+                <i class="fas fa-check text-green-600"></i>
+                <span class="text-gray-700">Gambling blocker features</span>
+            </li>
+            <li class="flex items-center space-x-2">
+                <i class="fas fa-check text-green-600"></i>
+                <span class="text-gray-700">Limited preview of recovery tools</span>
+            </li>
+            <li class="flex items-center space-x-2">
+                <i class="fas fa-check text-green-600"></i>
+                <span class="text-gray-700">Success Badges</span>
+            </li>
+            <li class="flex items-center space-x-2">
+                <i class="fas fa-check text-green-600"></i>
+                <span class="text-gray-700">Other In-app Benefits</span>
+            </li>
+        </ul>
+        
+        <div class="flex items-center space-x-2 text-sm text-gray-500">
+            <i class="fas fa-exclamation-triangle text-yellow-500"></i>
+            <span>After trial days, account will be restricted</span>
+        </div>
+    </div>
+
+    <!-- Essential Account Plan -->
+    <div class="w-full border border-gray-200 rounded-xl p-6 relative mb-6 cursor-pointer hover:border-gray-300" id="essential-plan">
+        <!-- Most Popular Tag - positioned on the border and centered -->
+        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-black text-white px-4 py-1 rounded-full text-sm font-medium flex items-center space-x-1">
+            <i class="fas fa-star text-xs"></i>
+            <span>Most Popular</span>
+        </div>
+        
+        <!-- Selection indicator (hidden by default) -->
+        <div class="absolute top-4 right-4 w-6 h-6 bg-black rounded-full flex items-center justify-center plan-checkmark" style="display: none;">
+            <i class="fas fa-check text-white text-sm"></i>
+        </div>
+        
+        <!-- Clickable area for plan selection -->
+        <div onclick="selectPlan('essential')" class="cursor-pointer">
+            <h2 class="text-2xl font-bold text-black mb-2">Essential Account</h2>
+            
+            <!-- Price Display -->
+            <div class="mb-4">
+                <span class="text-2xl font-bold text-black plan-price">₱199</span>
+                <span class="text-gray-500 plan-period">/month</span>
+            </div>
+        </div>
+        
+        <!-- Billing Toggle -->
+        <div class="mb-6">
+            <div class="flex bg-gray-100 rounded-lg p-1 w-full">
+                <button class="flex-1 px-8 py-2 rounded-md bg-white shadow-sm text-sm font-medium text-gray-900 border border-gray-200" onclick="selectBilling('monthly', event)">
+                    Monthly
+                </button>
+                <button class="flex-1 px-8 py-2 rounded-md text-sm font-medium text-gray-500 hover:text-gray-900" onclick="selectBilling('yearly', event)">
+                    Yearly <span class="text-green-600 font-semibold">Save 58%</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Clickable area for plan selection -->
+        <div onclick="selectPlan('essential')" class="cursor-pointer">
+            <ul class="space-y-3">
+                <li class="flex items-center space-x-2">
+                    <i class="fas fa-check text-green-600"></i>
+                    <span class="text-gray-700">Gambling blocker features</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                    <i class="fas fa-check text-green-600"></i>
+                    <span class="text-gray-700">Limited preview of recovery tools</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                    <i class="fas fa-check text-green-600"></i>
+                    <span class="text-gray-700">Success Badges</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                    <i class="fas fa-check text-green-600"></i>
+                    <span class="text-gray-700">Other In-app Benefits</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Premium Account Plan -->
+    <div class="w-full border border-gray-200 rounded-xl p-6 relative mb-6 cursor-pointer hover:border-gray-300" onclick="selectPlan('premium')" id="premium-plan">
+        <!-- Selection indicator (hidden by default) -->
+        <div class="absolute top-4 right-4 w-6 h-6 bg-black rounded-full flex items-center justify-center plan-checkmark" style="display: none;">
+            <i class="fas fa-check text-white text-sm"></i>
+        </div>
+        
+        <h2 class="text-2xl font-bold text-black mb-2">Premium Account</h2>
+        <div class="flex items-center space-x-4 mb-4">
+            <span class="text-2xl font-bold text-black">₱2000</span>
+            <span class="text-gray-500">/year</span>
+            <div class="bg-gray-100 px-3 py-1 rounded text-sm text-gray-700">Yearly billing only</div>
+        </div>
+        
+        <ul class="space-y-3">
+            <li class="flex items-center space-x-2">
+                <i class="fas fa-check text-green-600"></i>
+                <span class="text-gray-700">Complete Recovery Module</span>
+            </li>
+            <li class="flex items-center space-x-2">
+                <i class="fas fa-check text-green-600"></i>
+                <span class="text-gray-700">Community Support</span>
+            </li>
+            <li class="flex items-center space-x-2">
+                <i class="fas fa-check text-green-600"></i>
+                <span class="text-gray-700">All Protection features</span>
+            </li>
+            <li class="flex items-center space-x-2">
+                <i class="fas fa-check text-green-600"></i>
+                <span class="text-gray-700">Full suite of benefits</span>
+            </li>
+            <li class="flex items-center space-x-2">
+                <i class="fas fa-check text-green-600"></i>
+                <span class="text-gray-700">Everything unlocked</span>
+            </li>
+        </ul>
+    </div>
+
+    
+</div>
+
+<!-- Bottom Action Bar -->
+<div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 py-4 px-4">
+    <button id="continue-button" class="bg-black text-white font-bold px-8 py-4 rounded-lg hover:bg-gray-800 transition-colors w-full" onclick="continueToNextStep()">Start Free Trial</button>
+</div>
+
+<!-- Flow Modal -->
+<div id="flow-modal" class="hidden fixed inset-0 z-50 items-center justify-center">
+    <div class="absolute inset-0 bg-black/40"></div>
+    <div class="relative bg-white rounded-lg shadow-lg w-full max-w-md p-6">
+        <h3 class="text-lg font-semibold mb-2" id="flow-modal-title">Notice</h3>
+        <div class="text-sm text-gray-700 mb-4" id="flow-modal-message"></div>
+        <div class="flex justify-end gap-2">
+            <button type="button" class="px-4 py-2 rounded border" onclick="closeFlowModal()">Cancel</button>
+            <button type="button" id="flow-modal-primary" class="px-4 py-2 rounded bg-black text-white">OK</button>
+        </div>
+    </div>
+    </div>
+
+@section Scripts {
+    <script>
+        let selectedPlan = 'free'; // Default selection
+        let selectedBilling = 'monthly'; // Default billing
+
+        // Restore state from URL parameters or localStorage
+        function restoreState() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const savedPlan = urlParams.get('plan') || localStorage.getItem('selectedPlan') || 'free';
+            const savedBilling = urlParams.get('billing') || localStorage.getItem('selectedBilling') || 'monthly';
+            
+            // Restore plan selection
+            if (savedPlan && savedPlan !== 'free') {
+                selectPlan(savedPlan);
+            }
+            
+            // Restore billing selection for essential plan
+            if (savedPlan === 'essential' && savedBilling) {
+                selectedBilling = savedBilling;
+                // Update billing UI
+                const essentialPlan = document.getElementById('essential-plan');
+                const buttons = essentialPlan.querySelectorAll('button');
+                buttons.forEach(btn => {
+                    btn.classList.remove('bg-white', 'shadow-sm', 'text-gray-900', 'border', 'border-gray-200');
+                    btn.classList.add('text-gray-500');
+                });
+                
+                const targetButton = savedBilling === 'monthly' ? buttons[0] : buttons[1];
+                targetButton.classList.remove('text-gray-500');
+                targetButton.classList.add('bg-white', 'shadow-sm', 'text-gray-900', 'border', 'border-gray-200');
+                
+                // Update price
+                const priceElement = essentialPlan.querySelector('.plan-price');
+                const periodElement = essentialPlan.querySelector('.plan-period');
+                if (savedBilling === 'monthly') {
+                    priceElement.textContent = '₱199';
+                    periodElement.textContent = '/month';
+                } else {
+                    priceElement.textContent = '₱1000';
+                    periodElement.textContent = '/year';
+                }
+            }
+        }
+
+        function selectPlan(planType) {
+            console.log('selectPlan called with:', planType);
+            selectedPlan = planType;
+            
+            // Save to localStorage
+            localStorage.setItem('selectedPlan', planType);
+            
+            // Remove selection from all plans
+            ['free', 'essential', 'premium'].forEach(plan => {
+                const p = document.getElementById(plan + '-plan');
+                p.classList.remove('border-black', 'border-2');
+                p.classList.add('border-gray-200', 'border');
+
+                // Hide all checkmarks
+                const checkmark = p.querySelector('.plan-checkmark');
+                if (checkmark) checkmark.style.display = 'none';
+            });
+
+            // Select chosen plan
+            const selectedPlanElement = document.getElementById(planType + '-plan');
+            selectedPlanElement.classList.remove('border-gray-200', 'border');
+            selectedPlanElement.classList.add('border-black', 'border-2');
+
+            const checkmark = selectedPlanElement.querySelector('.plan-checkmark');
+            if (checkmark) checkmark.style.display = 'flex';
+
+            // Update button text
+            updateButtonText();
+            console.log('Plan selected:', selectedPlan);
+        }
+
+        function selectBilling(billingType, event) {
+            event.stopPropagation(); // Prevent plan selection
+            selectedBilling = billingType;
+            
+            // Save to localStorage
+            localStorage.setItem('selectedBilling', billingType);
+
+            // Toggle button styles
+            const buttons = event.target.closest('.flex').querySelectorAll('button');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-white', 'shadow-sm', 'text-gray-900', 'border', 'border-gray-200');
+                btn.classList.add('text-gray-500');
+            });
+            event.target.classList.remove('text-gray-500');
+            event.target.classList.add('bg-white', 'shadow-sm', 'text-gray-900', 'border', 'border-gray-200');
+
+            // Update price only for Essential Account
+            const essentialPlan = document.getElementById('essential-plan');
+            const priceElement = essentialPlan.querySelector('.plan-price');
+            const periodElement = essentialPlan.querySelector('.plan-period');
+
+            if (billingType === 'monthly') {
+                priceElement.textContent = '₱199';
+                periodElement.textContent = '/month';
+            } else if (billingType === 'yearly') {
+                priceElement.textContent = '₱1000';
+                periodElement.textContent = '/year';
+            }
+
+            // Update button text
+            updateButtonText();
+        }
+
+        function updateButtonText() {
+            const button = document.getElementById('continue-button');
+            let buttonText = '';
+            
+            switch(selectedPlan) {
+                case 'free':
+                    buttonText = 'Start Free Trial';
+                    // visually highlight active state for free trial
+                    button.classList.add('ring-2', 'ring-green-500');
+                    break;
+                case 'essential':
+                    button.classList.remove('ring-2', 'ring-green-500');
+                    if (selectedBilling === 'monthly') {
+                        buttonText = 'Continue with Essential (₱199/month)';
+                    } else {
+                        buttonText = 'Continue with Essential (₱1000/year)';
+                    }
+                    break;
+                case 'premium':
+                    button.classList.remove('ring-2', 'ring-green-500');
+                    buttonText = 'Continue with Premium (₱2000/year)';
+                    break;
+                default:
+                    button.classList.remove('ring-2', 'ring-green-500');
+                    buttonText = 'Continue';
+            }
+            
+            button.textContent = buttonText;
+        }
+
+        function openFlowModal(message, title = 'Notice', primaryLabel = 'OK', onPrimary = null) {
+            document.getElementById('flow-modal-title').textContent = title;
+            document.getElementById('flow-modal-message').textContent = message;
+            const modal = document.getElementById('flow-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            const primary = document.getElementById('flow-modal-primary');
+            primary.textContent = primaryLabel;
+            primary.onclick = function(){ if (onPrimary) onPrimary(); closeFlowModal(); };
+        }
+
+        function closeFlowModal(){
+            const modal = document.getElementById('flow-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function continueToNextStep() {
+            // Add loading animation
+            const button = document.getElementById('continue-button');
+            const originalText = button.textContent;
+            button.textContent = 'Loading...';
+            button.disabled = true;
+
+            // Debug logging
+            console.log('Selected Plan:', selectedPlan);
+            console.log('Selected Billing:', selectedBilling);
+
+            if (selectedPlan === 'free') {
+                // Save free selection immediately via API, then go to success page
+                try {
+                    // Prevent duplicate free trial activation if already active
+                    const sub = JSON.parse(localStorage.getItem('recoverph_subscription') || 'null');
+                    const trialIso = localStorage.getItem('recoverph_trialEndsAt');
+                    if (sub && sub.plan === 'free' && trialIso) {
+                        const ends = new Date(trialIso);
+                        if (ends > new Date()) {
+                            openFlowModal(`You already have an active Free Trial until ${ends.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'2-digit' })}.`, 'Free Trial Active');
+                            button.textContent = originalText;
+                            button.disabled = false;
+                            return;
+                        }
+                    }
+
+                    const token = localStorage.getItem('recoverph_jwt');
+                    if (!token) {
+                        alert('Please sign in to continue.');
+                        window.location.href = '/Account/Login';
+                        return;
+                    }
+
+                    const API_BASE = 'https://localhost:7164';
+                    const res = await fetch(`${API_BASE}/api/profile/subscription`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ subscriptionType: 'free' })
+                    });
+
+                    if (!res.ok) {
+                        let message = 'Failed to start free trial.';
+                        try {
+                            const err = await res.json();
+                            message = err.message || (err.errors ? err.errors.join(', ') : message);
+                        } catch {}
+                        openFlowModal(message, 'Error', 'Retry', async () => { closeFlowModal(); await continueToNextStep(); });
+                        button.textContent = originalText;
+                        button.disabled = false;
+                        return;
+                    }
+                } catch (e) {
+                    console.error(e);
+                    openFlowModal('Network error while starting free trial.', 'Network Error', 'Retry', async () => { closeFlowModal(); await continueToNextStep(); });
+                    button.textContent = originalText;
+                    button.disabled = false;
+                    return;
+                }
+
+                window.location.href = '/PremiumJourney/FreeTrialSuccess';
+                return;
+            }
+
+            // Prevent choosing the same paid plan again
+            const existingSub = JSON.parse(localStorage.getItem('recoverph_subscription') || 'null');
+            if (existingSub && (selectedPlan === 'essential' || selectedPlan === 'premium') && existingSub.plan === selectedPlan) {
+                openFlowModal(`You are already on the ${selectedPlan.charAt(0).toUpperCase() + selectedPlan.slice(1)} plan.`, 'Already Subscribed');
+                button.textContent = originalText;
+                button.disabled = false;
+                return;
+            }
+
+            // Paid plans → go to Step 2 with parameters
+            if (selectedPlan === 'essential') {
+                window.location.href = '/PremiumJourney/Step2?plan=essential&billing=' + selectedBilling;
+            } else if (selectedPlan === 'premium') {
+                window.location.href = '/PremiumJourney/Step2?plan=premium&billing=yearly';
+            } else {
+                console.error('Unknown plan selected:', selectedPlan);
+                button.textContent = originalText;
+                button.disabled = false;
+            }
+        }
+
+        // Initialize button text on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            restoreState();
+            updateButtonText();
+        });
+    </script>
+}

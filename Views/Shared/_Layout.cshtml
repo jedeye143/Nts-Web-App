@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="public-layout">
     <header>
 <nav class="bg-neutral-50 px-10 py-2 fixed top-0 w-screen z-99 border-b border-gray-300 animate__animated animate__fadeInDown">
     <div class="flex flex-row justify-between items-center h-14">
@@ -32,12 +32,12 @@
         </a>
 
 
-         @* Hamburger Icon  *@
-                <button class="lg:hidden flex items-center sidebar-toggle">
+        @* Hamburger hidden on all sizes *@
+                <button class="hidden items-center sidebar-toggle">
             <i class="fa-solid fa-bars text-xl text-neutral-700"></i>
         </button>
-        @* Desktop Menu *@
-        <ul class="flex flex-row gap-10 items-center h-full font-inter text-neutral-700 hidden lg:flex">
+        @* Desktop Menu shows on large screens; hidden on small *@
+        <ul class="flex flex-row gap-10 items-center h-full font-inter text-neutral-700">
             <li><a href="#" class="flex h-full no-underline !text-neutral-700">Home</a></li>
             <li><a href="#features" class="flex h-full no-underline !text-neutral-700">Features</a></li>
             <li><a href="#pricing" class="flex h-full no-underline !text-neutral-700">Pricing</a></li>

@@ -31,18 +31,33 @@
                 </a>
 
 
-                @* Hamburger Icon  *@
-                <button class="lg:hidden flex items-center sidebar-toggle">
-                    <i class="fa-solid fa-bars text-xl text-neutral-700"></i>
-                </button>
-                @* Desktop Menu *@
-                <ul class="flex flex-row gap-10 items-center h-full font-inter text-neutral-700 hidden lg:flex">
-                    <li><a href="#" class="flex h-full no-underline !text-neutral-700">Home</a></li>
-                    <li><a href="#features" class="flex h-full no-underline !text-neutral-700">Features</a></li>
-                    <li><a href="#pricing" class="flex h-full no-underline !text-neutral-700">Pricing</a></li>
-                    <li><a href="#contact" class="flex h-full no-underline !text-neutral-700">Contact</a></li>
-                    <li class="flex justify-center items-center h-screen dark:bg-gray-900 ">
+                @* Removed hamburger and mobile label *@
+                @* Desktop Menu (always visible) *@
+                <div class="flex flex-row gap-6 items-center h-full font-inter text-neutral-700">
+                    <div id="segmentedNav" class="flex items-center gap-2 bg-gray-100 rounded-xl p-1 h-10">
+                        <a href="/Account/Dashboard" data-seg="home" class="seg-item flex items-center gap-2 px-3 py-2 rounded-lg h-8">
+                            <i class="fa-solid fa-house"></i>
+                            <span>Home</span>
+                        </a>
+                        <a href="/Account/Protection" data-seg="protection" class="seg-item flex items-center gap-2 px-3 py-2 rounded-lg h-8">
+                            <i class="fa-solid fa-shield"></i>
+                            <span>Protection</span>
+                        </a>
+                        <a href="#" data-seg="recovery" class="seg-item flex items-center gap-2 px-3 py-2 rounded-lg h-8">
+                            <i class="fa-regular fa-heart"></i>
+                            <span>Recovery</span>
+                        </a>
+                        <a href="#" data-seg="community" class="seg-item flex items-center gap-2 px-3 py-2 rounded-lg h-8">
+                            <i class="fa-solid fa-user-group"></i>
+                            <span>Community</span>
+                        </a>
+                        <a href="/Account/Profile" data-seg="settings" class="seg-item flex items-center gap-2 px-3 py-2 rounded-lg h-8">
+                            <i class="fa-solid fa-gear"></i>
+                            <span>Settings</span>
+                        </a>
+                    </div>
 
+                    <div class="flex justify-center items-center">
                         <div class="dropdown inline-block relative ">
                             <button class="px-10 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-semibold py-2 px-4 rounded inline-flex items-center">
                                 <span id="navUserName" class="text-base font-medium text-black">
@@ -66,9 +81,8 @@
 
                             </ul>
                         </div>
-
-                    </li>
-                </ul>
+                    </div>
+                </div>
             </div>
         </nav>
 
@@ -89,7 +103,7 @@
         </div>
 
     </header>
-    <div class="container">
+    <div class="mx-auto max-w-7xl w-full pt-56 px-4 sm:px-6 lg:px-8">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
@@ -338,6 +352,52 @@
     .dropdown:hover .dropdown-menu {
         display: block;
     }
+    /* hide mobile sidebar by default; toggled via site.js */
+    #sidebar.hide { display: none; }
+
+    /* Segmented nav colors with high specificity */
+    #segmentedNav .seg-item {
+        color: #000 !important;
+    }
+    #segmentedNav .seg-item i, #segmentedNav .seg-item span {
+        color: #000 !important;
+    }
+    #segmentedNav .seg-item.active {
+        background-color: #2563eb !important; /* blue-600 */
+        color: #fff !important;
+    }
+    #segmentedNav .seg-item.active i, #segmentedNav .seg-item.active span {
+        color: #fff !important;
+    }
+
+    /* Fix navbar alignment issues */
+    #segmentedNav {
+        height: 40px !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+    #segmentedNav .seg-item {
+        height: 32px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 !important;
+        padding: 8px 12px !important;
+    }
+
+    /* Ensure proper spacing below fixed navbar */
+    nav {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 1000 !important;
+    }
+    
+    main {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
 </style>
 
 <script>
@@ -379,16 +439,17 @@
 
             localStorage.setItem("recoverph_user", JSON.stringify(user));
 
-            // Update navbar with username
-            if (user.displayName?.trim()) {
-                userSpan.textContent = user.displayName;
-            } else if (user.fullName?.trim()) {
-                userSpan.textContent = user.fullName;
-            } else if (user.email?.trim()) {
-                userSpan.textContent = user.email;
-            } else {
-                userSpan.textContent = "User";
-            }
+            // Update navbar with username/email (desktop + mobile)
+            const nameToShow = (user.displayName && user.displayName.trim())
+                ? user.displayName
+                : (user.fullName && user.fullName.trim())
+                    ? user.fullName
+                    : (user.email && user.email.trim())
+                        ? user.email
+                        : "User";
+            userSpan.textContent = nameToShow;
+            const mobileSpan = document.getElementById("navUserNameMobile");
+            if (mobileSpan) mobileSpan.textContent = nameToShow;
 
         } catch (err) {
             console.error("Invalid token", err);
@@ -400,5 +461,24 @@
         if (logoutBtn) {
             logoutBtn.addEventListener("click", logout);
         }
+
+        // Highlight segmented nav active item (Protection active on dashboard by default)
+        try {
+            const seg = document.getElementById('segmentedNav');
+            if (seg) {
+                const path = window.location.pathname.toLowerCase();
+                let active = 'home';
+                if (path.includes('/account/dashboard')) active = 'home';
+                if (path.includes('/account/protection')) active = 'protection';
+                if (path.includes('/account/profile')) active = 'settings';
+                seg.querySelectorAll('a').forEach(a => {
+                    if (a.dataset.seg === active) {
+                        a.classList.add('active');
+                    } else {
+                        a.classList.remove('active');
+                    }
+                });
+            }
+        } catch {}
     });
 </script>

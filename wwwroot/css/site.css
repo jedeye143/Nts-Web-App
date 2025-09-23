@@ -139,6 +139,19 @@ scroll-behavior: smooth;
         color: #333;
     }
 
+/* Push page content below fixed navbar on public layout */
+body.public-layout nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+body.public-layout > .container,
+body.public-layout main {
+  padding-top: 6rem; /* accounts for nav height (approx 56-64px + spacing) */
+}
+
 .checkbox-container {
     display: flex;
     align-items: flex-start;

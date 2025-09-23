@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RGPH")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1096c07dcc9c4f29e4f9dc3e99ef161c2626d8dc")]
 [assembly: System.Reflection.AssemblyProductAttribute("RGPH")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RGPH")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -16,6 +16,13 @@
 		<None Include="wwwroot\css\tailwind.css" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<!-- Exclude API project files from main project build -->
+		<Compile Remove="nts-rgph-api\**\*" />
+		<Content Remove="nts-rgph-api\**\*" />
+		<None Remove="nts-rgph-api\**\*" />
+	</ItemGroup>
+
 
 	<ItemGroup>
     <Content Include="Controllers\AccountController.cs" />

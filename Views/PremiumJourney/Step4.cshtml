@@ -1,0 +1,318 @@
+@{
+    ViewData["Title"] = "Review Your Order";
+    Layout = "~/Views/Shared/_PremiumJourneyLayout.cshtml";
+}
+
+<!-- Stepper -->
+@await Html.PartialAsync("_Stepper", 4)
+
+<!-- Review Section -->
+<div class="w-full px-4 pt-4 pb-32">
+    <!-- Section Title -->
+    <div class="text-center mb-6">
+        <h2 class="text-3xl font-bold text-black mb-2">Review Your Order</h2>
+        <p class="text-gray-600">Please review your subscription details before confirming</p>
+    </div>
+
+    <!-- Review Cards -->
+    <div class="w-full space-y-6">
+        <!-- Subscription Plan Card -->
+        <div class="bg-white border border-gray-200 rounded-xl p-6 relative">
+            <!-- Edit Icon -->
+            <button type="button" class="absolute top-4 right-4 cursor-pointer" onclick="editPlan()" title="Edit plan">
+                <i class="fas fa-pencil-alt text-gray-400 text-sm"></i>
+            </button>
+            
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Subscription Plan</h3>
+            <div class="flex justify-between items-start">
+                <div class="flex-1">
+                    <h4 class="font-bold text-gray-900 text-lg mb-1" id="plan-name">Essential Account</h4>
+                    <p class="text-gray-600 mb-4" id="plan-billing">Monthly subscription</p>
+                    
+                    <!-- Features List -->
+                    <div class="space-y-2">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-check text-green-600 text-sm"></i>
+                            <span class="text-gray-700 text-sm">Gambling blocker features</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-check text-green-600 text-sm"></i>
+                            <span class="text-gray-700 text-sm">Limited preview of recovery tools</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-check text-green-600 text-sm"></i>
+                            <span class="text-gray-700 text-sm">Success Badges</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-check text-green-600 text-sm"></i>
+                            <span class="text-gray-700 text-sm">+1 more features</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Price -->
+                <div class="text-right ml-6">
+                    <div class="text-2xl font-bold text-gray-900" id="plan-price">₱199</div>
+                    <div class="text-gray-600" id="plan-period">per month</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Method Card -->
+        <div class="bg-white border border-gray-200 rounded-xl p-6 relative">
+            <!-- Edit Icon -->
+            <button type="button" class="absolute top-4 right-4 cursor-pointer" onclick="editPayment()" title="Edit payment">
+                <i class="fas fa-pencil-alt text-gray-400 text-sm"></i>
+            </button>
+            
+            <h3 class="text-lg font-semibold text-gray-900 mb-4" id="payment-title">Bank Card</h3>
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-gray-100 rounded flex items-center justify-center">
+                    <i class="fas fa-credit-card text-gray-600 text-sm" id="payment-icon"></i>
+                </div>
+                <div>
+                    <p class="font-bold text-gray-900" id="payment-method">Bank Card</p>
+                    <p class="text-gray-600 text-sm" id="payment-details">**** **** **** 3123</p>
+                    <p class="text-gray-600 text-sm" id="cardholder-name">asd</p>
+                </div>
+            </div>
+            
+     
+          
+        </div>
+
+        <!-- Billing Summary Card -->
+        <div class="bg-white border border-gray-200 rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Billing Summary</h3>
+            
+            <!-- Billing Items -->
+            <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-700" id="plan-item">Essential Account Plan</span>
+                    <span class="font-semibold text-gray-900" id="plan-amount">₱199</span>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-700">VAT (12%)</span>
+                    <span class="font-semibold text-gray-900" id="vat-amount">₱24</span>
+                </div>
+                
+                <!-- Divider -->
+                <div class="border-t border-gray-200 my-3"></div>
+                
+                <div class="flex justify-between items-center">
+                    <span class="font-bold text-gray-900 text-lg">Total</span>
+                    <span class="font-bold text-gray-900 text-lg" id="total-amount">₱223</span>
+                </div>
+            </div>
+            
+            <!-- Billing Note -->
+            <div class="text-sm text-gray-500 mt-4">
+                This amount will be charged monthly until you cancel your subscription.
+            </div>
+        </div>
+
+        <!-- Terms and Conditions -->
+        <div class="text-center text-sm text-gray-600">
+            By confirming this purchase, you agree to our <a href="#" class="text-blue-600 underline">Terms of Service</a> and <a href="#" class="text-blue-600 underline">Privacy Policy</a>. You can cancel your subscription at any time.
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Action Bar -->
+<div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 py-4 px-4">
+    <button id="confirm-button" class="bg-black text-white font-bold px-8 py-4 rounded-lg hover:bg-gray-800 transition-colors w-full" onclick="confirmSubscription()">
+        Confirm Subscription - <span id="total-price">₱223</span>
+    </button>
+</div>
+
+@section Scripts {
+    <script>
+        function loadSubscriptionDetails() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const plan = urlParams.get('plan') || 'essential';
+            const billing = urlParams.get('billing') || 'monthly';
+            const payment = urlParams.get('payment') || 'card';
+
+            // Calculate prices
+            let basePrice = 0;
+            if (plan === 'essential') {
+                basePrice = billing === 'monthly' ? 199 : 1000;
+            } else if (plan === 'premium') {
+                basePrice = 2000;
+            }
+            
+            const vatAmount = Math.round(basePrice * 0.12);
+            const totalAmount = basePrice + vatAmount;
+
+            // Update plan details
+            const planName = document.getElementById('plan-name');
+            const planBilling = document.getElementById('plan-billing');
+            const planPrice = document.getElementById('plan-price');
+            const planPeriod = document.getElementById('plan-period');
+            const planItem = document.getElementById('plan-item');
+            const planAmount = document.getElementById('plan-amount');
+            const vatAmountEl = document.getElementById('vat-amount');
+            const totalAmountEl = document.getElementById('total-amount');
+            const totalPrice = document.getElementById('total-price');
+
+            if (plan === 'essential') {
+                planName.textContent = 'Essential Account';
+                planBilling.textContent = billing === 'monthly' ? 'Monthly subscription' : 'Yearly subscription';
+                planPrice.textContent = '₱' + basePrice;
+                planPeriod.textContent = billing === 'monthly' ? 'per month' : 'per year';
+                planItem.textContent = 'Essential Account Plan';
+            } else if (plan === 'premium') {
+                planName.textContent = 'Premium Account';
+                planBilling.textContent = 'Yearly subscription';
+                planPrice.textContent = '₱' + basePrice;
+                planPeriod.textContent = 'per year';
+                planItem.textContent = 'Premium Account Plan';
+            }
+
+            // Update billing amounts
+            planAmount.textContent = '₱' + basePrice;
+            vatAmountEl.textContent = '₱' + vatAmount;
+            totalAmountEl.textContent = '₱' + totalAmount;
+            totalPrice.textContent = '₱' + totalAmount;
+
+            // Update payment method
+            const paymentTitle = document.getElementById('payment-title');
+            const paymentMethod = document.getElementById('payment-method');
+            const paymentIcon = document.getElementById('payment-icon');
+            const paymentDetails = document.getElementById('payment-details');
+            const cardholderName = document.getElementById('cardholder-name');
+
+            if (payment === 'card') {
+                paymentTitle.textContent = 'Bank Card';
+                paymentMethod.textContent = 'Bank Card';
+                paymentIcon.className = 'fas fa-credit-card text-gray-600 text-sm';
+                paymentDetails.textContent = '**** **** **** 3123';
+                cardholderName.textContent = 'asd';
+            } else if (payment === 'gcash') {
+                paymentTitle.textContent = 'GCash';
+                paymentMethod.textContent = 'GCash';
+                paymentIcon.className = 'fas fa-mobile-alt text-blue-600 text-sm';
+                paymentDetails.textContent = '****1234';
+                cardholderName.textContent = 'GCash Wallet';
+            } else if (payment === 'paymaya') {
+                paymentTitle.textContent = 'PayMaya';
+                paymentMethod.textContent = 'PayMaya';
+                paymentIcon.className = 'fas fa-wallet text-green-600 text-sm';
+                paymentDetails.textContent = '****5678';
+                cardholderName.textContent = 'PayMaya Wallet';
+            }
+        }
+
+        async function confirmSubscription() {
+            const button = document.getElementById('confirm-button');
+            button.innerHTML = 'Processing...';
+            button.disabled = true;
+
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const plan = (params.get('plan') || 'essential').toLowerCase();
+
+                const token = localStorage.getItem('recoverph_jwt');
+                if (!token) {
+                    alert('You need to be signed in to complete the subscription.');
+                    window.location.href = '/Account/Login';
+                    return;
+                }
+
+                // Prevent duplicate free trial re-activation from review page
+                if (plan === 'free') {
+                    const sub = JSON.parse(localStorage.getItem('recoverph_subscription') || 'null');
+                    const trialIso = localStorage.getItem('recoverph_trialEndsAt');
+                    if (sub && sub.plan === 'free' && trialIso) {
+                        const ends = new Date(trialIso);
+                        if (ends > new Date()) {
+                            alert(`You already have an active Free Trial until ${ends.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'2-digit' })}.`);
+                            button.innerHTML = 'Confirm Subscription - ' + document.getElementById('total-price').textContent;
+                            button.disabled = false;
+                            return;
+                        }
+                    }
+                }
+
+                // Prevent re-saving the same paid plan
+                if (plan === 'essential' || plan === 'premium') {
+                    const sub = JSON.parse(localStorage.getItem('recoverph_subscription') || 'null');
+                    if (sub && sub.plan === plan) {
+                        alert(`You are already on the ${plan.charAt(0).toUpperCase() + plan.slice(1)} plan.`);
+                        button.innerHTML = 'Confirm Subscription - ' + document.getElementById('total-price').textContent;
+                        button.disabled = false;
+                        return;
+                    }
+                }
+
+                const API_BASE = 'https://localhost:7164';
+                const response = await fetch(`${API_BASE}/api/profile/subscription`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ subscriptionType: plan })
+                });
+
+                if (!response.ok) {
+                    let message = 'Failed to save subscription.';
+                    try {
+                        const err = await response.json();
+                        message = err.message || (err.errors ? err.errors.join(', ') : message);
+                    } catch {}
+                    const retry = confirm(message + '\n\nRetry?');
+                    if (retry) {
+                        button.innerHTML = 'Confirm Subscription - ' + document.getElementById('total-price').textContent;
+                        button.disabled = false;
+                        return await confirmSubscription();
+                    }
+                    button.innerHTML = 'Confirm Subscription - ' + document.getElementById('total-price').textContent;
+                    button.disabled = false;
+                    return;
+                }
+            } catch (e) {
+                console.error(e);
+                const retry = confirm('Network error while saving subscription.\n\nRetry?');
+                if (retry) {
+                    button.innerHTML = 'Confirm Subscription - ' + document.getElementById('total-price').textContent;
+                    button.disabled = false;
+                    return await confirmSubscription();
+                }
+                button.innerHTML = 'Confirm Subscription - ' + document.getElementById('total-price').textContent;
+                button.disabled = false;
+                return;
+            }
+
+            // Success: navigate to success page
+            window.location.href = '/PremiumJourney/SubscriptionSuccess';
+        }
+
+        function getParams() {
+            return new URLSearchParams(window.location.search);
+        }
+
+        function editPlan() {
+            const p = getParams();
+            const plan = p.get('plan') || 'essential';
+            const billing = p.get('billing') || 'monthly';
+            // Go back to Step 1 (plan selection), preserving selections
+            window.location.href = `/PremiumJourney/Index?plan=${plan}&billing=${billing}`;
+        }
+
+        function editPayment() {
+            const p = getParams();
+            const plan = p.get('plan') || 'essential';
+            const billing = p.get('billing') || 'monthly';
+            const payment = p.get('payment') || 'card';
+            // Go back to Step 2 (payment method), preserving selections
+            window.location.href = `/PremiumJourney/Step2?plan=${plan}&billing=${billing}&payment=${payment}`;
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSubscriptionDetails();
+        });
+    </script>
+}

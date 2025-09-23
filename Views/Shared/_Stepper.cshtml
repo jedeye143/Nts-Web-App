@@ -1,0 +1,162 @@
+@model int
+@{
+    var currentStep = Model;
+    var steps = new[]
+    {
+        new { Number = 1, Title = "Choose Plan", Icon = "fas fa-credit-card" },
+        new { Number = 2, Title = "Payment Method", Icon = "fas fa-wallet" },
+        new { Number = 3, Title = "Payment Details", Icon = "fas fa-mobile-alt" },
+        new { Number = 4, Title = "Review", Icon = "fas fa-check" }
+    };
+}
+
+<div class="sticky top-0 z-50 bg-white w-full py-8 shadow-sm border-b stepper-container" data-current-step="@currentStep">
+    <div class="w-full px-4">
+        <div class="flex items-center justify-between mb-2">
+            <button type="button" id="stepper-back" class="p-2 rounded hover:bg-gray-100 text-gray-700 disabled:text-gray-300 disabled:hover:bg-transparent" aria-label="Previous step" onclick="stepperNavigate(-1)">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="text-center flex-1">
+                <h1 class="text-2xl font-bold text-black">Subscribe to Premium</h1>
+            </div>
+            <button type="button" id="stepper-next" class="p-2 rounded hover:bg-gray-100 text-gray-700 disabled:text-gray-300 disabled:hover:bg-transparent" aria-label="Next step" onclick="stepperNavigate(1)">
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        <p class="text-sm text-gray-500 mb-8 text-center">Step @currentStep of 4</p>
+        
+        <div class="relative w-full">
+            <div class="flex items-center justify-between w-full px-4">
+                @for (int i = 0; i < steps.Length; i++)
+                {
+                    var step = steps[i];
+                    var isActive = step.Number == currentStep;
+                    var isCompleted = step.Number < currentStep;
+                    var isUpcoming = step.Number > currentStep;
+                    
+                    <div class="flex flex-col items-center relative step-item" data-step="@step.Number">
+                        <!-- Step Circle -->
+                        <div class="w-10 h-10 flex items-center justify-center rounded-full transition-all duration-500 @(isActive ? "bg-black text-white scale-110" : isCompleted ? "bg-green-600 text-white" : "border-2 border-gray-300 bg-white")">
+                            @if (isCompleted)
+                            {
+                                <i class="fas fa-check text-sm"></i>
+                            }
+                            else
+                            {
+                                <i class="@step.Icon text-sm @(isActive ? "text-white" : "text-gray-400")"></i>
+                            }
+                        </div>
+                        
+                        <!-- Step Title -->
+                        <span class="text-sm font-medium mt-2 transition-colors duration-300 @(isActive ? "text-black" : isCompleted ? "text-green-600" : "text-gray-400")">
+                            @step.Title
+                        </span>
+                        
+                        <!-- Step Number Badge (for completed steps) -->
+                        @if (isCompleted)
+                        {
+                            <div class="absolute -top-1 -right-1 w-4 h-4 bg-green-600 rounded-full flex items-center justify-center">
+                                <i class="fas fa-check text-xs text-white"></i>
+                            </div>
+                        }
+                    </div>
+                    
+                    <!-- Connecting Line -->
+                    @if (i < steps.Length - 1)
+                    {
+                        <div class="flex-1 mx-4 bg-gray-300 transition-all duration-500 @(isCompleted ? "bg-green-600" : "")" style="height: 2px;"></div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stepper-container {
+        animation: slideDown 0.5s ease-out;
+    }
+    
+    .step-item {
+        animation: fadeInUp 0.6s ease-out;
+    }
+    
+    .step-item:nth-child(1) { animation-delay: 0.1s; }
+    .step-item:nth-child(2) { animation-delay: 0.2s; }
+    .step-item:nth-child(3) { animation-delay: 0.3s; }
+    .step-item:nth-child(4) { animation-delay: 0.4s; }
+    
+    @@keyframes slideDown {
+        from {
+            transform: translateY(-100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    @@keyframes fadeInUp {
+        from {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    .step-item:hover .w-10 {
+        transform: scale(1.1);
+        transition: transform 0.2s ease;
+    }
+</style>
+
+<script>
+    (function initStepperNav(){
+        const container = document.querySelector('.stepper-container');
+        if (!container) return;
+        const currentStep = parseInt(container.getAttribute('data-current-step') || '1');
+        const backBtn = document.getElementById('stepper-back');
+        const nextBtn = document.getElementById('stepper-next');
+
+        if (currentStep <= 1 && backBtn) backBtn.disabled = true;
+        if (currentStep >= 4 && nextBtn) nextBtn.disabled = true;
+
+        window.stepperNavigate = function(dir){
+            const target = currentStep + dir;
+            if (target < 1 || target > 4) return;
+
+            const routes = {
+                1: '/PremiumJourney/Index',
+                2: '/PremiumJourney/Step2',
+                3: '/PremiumJourney/Step3',
+                4: '/PremiumJourney/Step4'
+            };
+
+            // If moving forward, mirror the page's primary continue button logic
+            if (dir > 0) {
+                const continueBtn = document.getElementById('continue-button');
+                if (continueBtn) {
+                    if (continueBtn.disabled) {
+                        alert('Please complete the required fields first.');
+                        return;
+                    }
+                    // Trigger the same click handler used by the page
+                    continueBtn.click();
+                    return;
+                }
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const keep = new URLSearchParams();
+            ['plan','billing','payment'].forEach(k=>{ const v = params.get(k); if (v) keep.set(k, v); });
+            const qs = keep.toString();
+            const url = routes[target] + (qs ? ('?' + qs) : '');
+            window.location.href = url;
+        };
+    })();
+</script>
+
