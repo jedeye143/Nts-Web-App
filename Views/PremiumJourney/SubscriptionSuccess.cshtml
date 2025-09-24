@@ -4,6 +4,9 @@
     var plan = ViewBag.Plan as string ?? "Essential";
 }
 
+<!-- Stepper at step 4 -->
+@await Html.PartialAsync("_Stepper", 4)
+
 <div class="bg-white min-h-screen flex items-center justify-center relative">
     <!-- Pink line on the right edge -->
     <div class="absolute right-0 top-0 bottom-0 w-1 bg-pink-200"></div>
@@ -169,9 +172,56 @@
             alert('Receipt download functionality would be implemented here');
         }
 
+        // Save successful transaction to API if coming from payment
+        (async function saveTransactionIfNeeded(){
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const status = (params.get('status') || 'success').toLowerCase();
+                const plan = params.get('plan') || 'essential';
+                const billing = params.get('billing') || 'monthly';
+                const payment = params.get('payment') || 'card';
+                if (status !== 'success') return;
+
+                const token = localStorage.getItem('recoverph_jwt');
+                if (!token) return;
+
+                // Infer amount
+                let amount = 299;
+                if (plan === 'premium') amount = 2000;
+                else if (plan === 'essential') amount = billing === 'yearly' ? 1000 : 199;
+
+                const API_BASE = (window.APP_API_BASE || 'https://localhost:7164').replace(/\/$/, '');
+                await fetch(`${API_BASE}/api/PaymentTransaction/save`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        userId: '', // let API infer from authenticated user
+                        transactionId: params.get('transactionId') || crypto.randomUUID?.() || Date.now().toString(),
+                        checkoutId: params.get('checkoutId') || params.get('transactionId') || '',
+                        paymentMethod: payment,
+                        amount: amount,
+                        currency: 'PHP',
+                        status: 'success',
+                        planType: plan,
+                        billingCycle: billing,
+                        description: `${plan} Plan - ${billing} Billing`,
+                        paymentType: 'subscription',
+                        redirectUrl: window.location.href,
+                        paymentUrl: '',
+                        paymentProviderResponse: 'sandbox-success',
+                        paymentProviderTransactionId: params.get('paymentId') || ''
+                    })
+                });
+            } catch {}
+        })();
+
         // Initialize on page load
         document.addEventListener('DOMContentLoaded', function() {
             loadSubscriptionDetails();
+            // After success redirect from Maya, move stepper to step 4 (done via partial param)
         });
     </script>
 }

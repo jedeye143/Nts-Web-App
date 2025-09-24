@@ -29,6 +29,10 @@
         let selectedPaymentMethod = '';
         let selectedPlan = '';
         let selectedBilling = '';
+        let paymentEmbedInitialized = false;
+        let paymentUrl = '';
+        let paymentWindow = null;
+        const API_BASE = (window.APP_API_BASE || 'https://localhost:7164').replace(/\/$/, '');
 
         function loadPaymentMethod() {
             const urlParams = new URLSearchParams(window.location.search);
@@ -63,6 +67,9 @@
                     renderCardUI(header, content, button);
                     break;
             }
+
+            // Auto-open embedded checkout on Step 3 load
+            startEmbeddedPayment();
         }
 
         function renderPayMayaUI(header, content, button) {
@@ -71,78 +78,25 @@
                     <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mb-4">
                         <i class="fas fa-wallet text-2xl text-green-600"></i>
                     </div>
-                    <h2 class="text-3xl font-bold text-gray-800 mb-2">PayMaya Payment</h2>
-                    <p class="text-gray-600">Enter your PayMaya registered mobile number</p>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Maya Checkout</h2>
+                    <p class="text-gray-600">Complete your payment below (sandbox)</p>
                 </div>
             `;
 
             content.innerHTML = `
-                <!-- Alert Box -->
-                <div class="bg-gray-100 rounded-lg p-4 mb-6 flex items-start space-x-3 w-full">
-                    <div class="w-6 h-6 bg-gray-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <i class="fas fa-exclamation text-white text-xs"></i>
+                <div id="payment-instructions" class="mt-2 bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <i class="fas fa-external-link-alt text-green-600"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">Opening Maya Checkout</h3>
                     </div>
-                    <p class="text-gray-700 text-sm">Ensure your PayMaya account has sufficient balance or a linked card for the subscription fee.</p>
-                </div>
-
-                <!-- PayMaya Information Card -->
-                <div class="bg-white border border-gray-200 rounded-xl p-8 shadow-sm w-full">
-                    <!-- Header -->
-                    <div class="flex items-center space-x-2 mb-8">
-                        <i class="fas fa-wallet text-green-600"></i>
-                        <h3 class="text-lg font-semibold text-gray-800">PayMaya Information</h3>
-                    </div>
-
-                    <!-- Mobile Number Input -->
-                    <div class="mb-8">
-                        <label class="block text-sm font-medium text-gray-700 mb-3">Mobile Number</label>
-                        <input type="tel" id="mobile-number" placeholder="09xxxxxxxxx" maxlength="11" inputmode="numeric" pattern="\\d*" 
-                               class="w-full px-4 py-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white text-lg">
-                        <p class="text-sm text-gray-500 mt-2">Enter your 11-digit PayMaya number (starts with 09)</p>
-                    </div>
-
-                    <!-- How it works -->
-                    <div class="bg-green-50 rounded-lg p-6 mb-8">
-                        <h4 class="text-sm font-semibold text-gray-800 mb-4">How it works:</h4>
-                        <ol class="text-sm text-gray-700 space-y-2">
-                            <li>1. You'll receive an SMS notification for payment approval</li>
-                            <li>2. Open PayMaya app and confirm the transaction</li>
-                            <li>3. Payment will be deducted from your wallet or linked card</li>
-                            <li>4. Your subscription will be activated instantly</li>
-                        </ol>
-                    </div>
-
-                    <!-- Security Statement -->
-                    <div class="flex items-center space-x-2 text-sm text-gray-600">
-                        <i class="fas fa-lock text-gray-500"></i>
-                        <span>Protected by PayMaya's advanced security measures</span>
-                    </div>
+                    <p class="text-sm text-gray-600">A secure Maya sandbox window will open to complete your payment.</p>
                 </div>
             `;
 
-            button.textContent = 'Continue with PayMaya';
+            button.textContent = 'Complete Payment';
             button.classList.remove('bg-gray-300', 'text-gray-500');
             button.classList.add('bg-black', 'text-white', 'hover:bg-gray-800', 'w-full', 'py-4', 'rounded-lg', 'font-bold');
             button.disabled = true;
-
-            // Add event listener for mobile number input (digits only, max 11, must start with 09)
-            document.getElementById('mobile-number').addEventListener('input', function() {
-                let digitsOnly = this.value.replace(/\D/g, '');
-                if (digitsOnly.length > 11) digitsOnly = digitsOnly.substring(0, 11);
-                this.value = digitsOnly;
-
-                const isValidMobile = /^09\d{9}$/.test(digitsOnly);
-
-                if (isValidMobile) {
-                    button.disabled = false;
-                    button.classList.remove('bg-gray-300', 'text-gray-500');
-                    button.classList.add('bg-black', 'text-white', 'hover:bg-gray-800');
-                } else {
-                    button.disabled = true;
-                    button.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800');
-                    button.classList.add('bg-gray-300', 'text-gray-500');
-                }
-            });
         }
 
         function renderGCashUI(header, content, button) {
@@ -151,219 +105,121 @@
                     <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
                         <i class="fas fa-mobile-alt text-2xl text-blue-600"></i>
                     </div>
-                    <h2 class="text-3xl font-bold text-gray-800 mb-2">GCash Payment</h2>
-                    <p class="text-gray-600">Enter your GCash registered mobile number</p>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">GCash via Maya</h2>
+                    <p class="text-gray-600">Complete your payment below (sandbox)</p>
                 </div>
             `;
 
             content.innerHTML = `
-                <!-- Alert Box -->
-                <div class="bg-gray-100 rounded-lg p-4 mb-6 flex items-start space-x-3 w-full">
-                    <div class="w-6 h-6 bg-gray-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <i class="fas fa-exclamation text-white text-xs"></i>
+                <div id="payment-instructions" class="mt-2 bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <i class="fas fa-external-link-alt text-blue-600"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">Opening GCash via Maya</h3>
                     </div>
-                    <p class="text-gray-700 text-sm">Make sure your GCash account has sufficient balance for the subscription fee.</p>
+                    <p class="text-sm text-gray-600">A secure sandbox window will open to complete your payment.</p>
                 </div>
-
-                <!-- GCash Information Card -->
-                <div class="bg-white border border-gray-200 rounded-xl p-8 shadow-sm w-full">
-                    <!-- Header -->
-                    <div class="flex items-center space-x-2 mb-8">
-                        <i class="fas fa-mobile-alt text-blue-600"></i>
-                        <h3 class="text-lg font-semibold text-gray-800">GCash Information</h3>
-                    </div>
-
-                    <!-- Mobile Number Input -->
-                    <div class="mb-8">
-                        <label class="block text-sm font-medium text-gray-700 mb-3">Mobile Number</label>
-                        <input type="tel" id="mobile-number" placeholder="09xxxxxxxxx" maxlength="11" inputmode="numeric" pattern="\\d*" 
-                               class="w-full px-4 py-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-lg">
-                        <p class="text-sm text-gray-500 mt-2">Enter your 11-digit GCash number (starts with 09)</p>
-                    </div>
-
-                    <!-- How it works -->
-                    <div class="bg-blue-50 rounded-lg p-6 mb-8">
-                        <h4 class="text-sm font-semibold text-gray-800 mb-4">How it works:</h4>
-                        <ol class="text-sm text-gray-700 space-y-2">
-                            <li>1. You'll receive a payment request on your GCash app</li>
-                            <li>2. Open GCash and approve the payment</li>
-                            <li>3. Your subscription will be activated immediately</li>
-                        </ol>
-                    </div>
-
-                    <!-- Security Statement -->
-                    <div class="flex items-center space-x-2 text-sm text-gray-600">
-                        <i class="fas fa-lock text-gray-500"></i>
-                        <span>Secured by GCash's encryption technology</span>
-                    </div>
-                </div>
-
-                
             `;
 
-            button.textContent = 'Continue with GCash';
+            button.textContent = 'Complete Payment';
             button.classList.remove('bg-gray-300', 'text-gray-500');
             button.classList.add('bg-black', 'text-white', 'hover:bg-gray-800', 'w-full', 'py-4', 'rounded-lg', 'font-bold');
             button.disabled = true;
-
-            // Add event listener for mobile number input (digits only, max 11, must start with 09)
-            document.getElementById('mobile-number').addEventListener('input', function() {
-                let digitsOnly = this.value.replace(/\D/g, '');
-                if (digitsOnly.length > 11) digitsOnly = digitsOnly.substring(0, 11);
-                this.value = digitsOnly;
-
-                const isValidMobile = /^09\d{9}$/.test(digitsOnly);
-
-                if (isValidMobile) {
-                    button.disabled = false;
-                    button.classList.remove('bg-gray-300', 'text-gray-500');
-                    button.classList.add('bg-black', 'text-white', 'hover:bg-gray-800');
-                } else {
-                    button.disabled = true;
-                    button.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800');
-                    button.classList.add('bg-gray-300', 'text-gray-500');
-                }
-            });
         }
 
         function renderCardUI(header, content, button) {
             header.innerHTML = `
                 <div class="flex flex-col items-center">
-                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Card Details</h2>
-                    <p class="text-gray-600">Enter your debit or credit card information</p>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Card / Bank via Maya</h2>
+                    <p class="text-gray-600">Complete your payment below (sandbox)</p>
                 </div>
             `;
 
             content.innerHTML = `
-                <!-- Payment Information Card -->
-                <div class="bg-white border border-gray-200 rounded-xl p-8 w-full shadow-sm">
-                    <!-- Header -->
-                    <div class="flex items-center space-x-2 mb-8">
-                        <i class="fas fa-credit-card text-gray-800 text-lg"></i>
-                        <h3 class="text-lg font-bold text-gray-800">Payment Information</h3>
-    </div>
-
-        <form id="payment-form" class="space-y-6">
-                        <!-- Cardholder Name -->
-                        <div>
-                            <label class="block text-sm font-bold text-gray-800 mb-3">Cardholder Name</label>
-                            <input type="text" id="cardholder-name" placeholder="Enter full name as shown on card" 
-                                   class="w-full px-4 py-4 border border-gray-300 rounded-lg bg-gray-50 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors text-lg">
-                        </div>
-
-            <!-- Card Number -->
-            <div>
-                            <label class="block text-sm font-bold text-gray-800 mb-3">Card Number</label>
-                <input type="text" id="card-number" placeholder="1234 5678 9012 3456" 
-                                   class="w-full px-4 py-4 border border-gray-300 rounded-lg bg-gray-50 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors text-lg"
-                                   maxlength="19">
-            </div>
-
-            <!-- Expiry and CVV -->
-                        <div class="grid grid-cols-2 gap-6">
-                <div>
-                                <label class="block text-sm font-bold text-gray-800 mb-3">Expiry Date</label>
-                    <input type="text" id="expiry" placeholder="MM/YY" 
-                                       class="w-full px-4 py-4 border border-gray-300 rounded-lg bg-gray-50 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors text-lg"
-                                       maxlength="5">
+                <div id="payment-instructions" class="mt-2 bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <i class="fas fa-external-link-alt text-gray-800"></i>
+                        <h3 class="text-lg font-semibold text-gray-800">Opening Maya Checkout</h3>
+                    </div>
+                    <p class="text-sm text-gray-600">A secure Maya sandbox window will open to complete your payment.</p>
                 </div>
-                <div>
-                                <label class="block text-sm font-bold text-gray-800 mb-3">CVV</label>
-                    <input type="text" id="cvv" placeholder="123" 
-                                       class="w-full px-4 py-4 border border-gray-300 rounded-lg bg-gray-50 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition-colors text-lg"
-                                       maxlength="4">
-                </div>
-            </div>
-
-                        <!-- Security Message Bar -->
-                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mt-6">
-                            <div class="flex items-center space-x-3">
-                                <i class="fas fa-lock text-gray-600"></i>
-                                <span class="text-sm text-gray-700 font-medium">Your payment information is encrypted and secure</span>
-            </div>
-            </div>
-        </form>
-    </div>
             `;
 
-            button.textContent = 'Continue to Review';
+            button.textContent = 'Complete Payment';
             button.classList.remove('bg-gray-300', 'text-gray-500');
             button.classList.add('bg-black', 'text-white', 'hover:bg-gray-800', 'w-full', 'py-4', 'rounded-lg', 'font-bold');
             button.disabled = true;
-
-            // Add form validation for card payment
-            setTimeout(() => {
-                const inputs = document.querySelectorAll('#payment-form input');
-                inputs.forEach(input => {
-                    input.addEventListener('input', validateCardForm);
-                    if (input.id === 'card-number') {
-                        input.addEventListener('input', formatCardNumber);
-                    }
-                    if (input.id === 'expiry') {
-                        input.addEventListener('input', formatExpiryDate);
-                    }
-                });
-                validateCardForm();
-            }, 100);
         }
 
-        function formatCardNumber(e) {
-            let value = e.target.value.replace(/\s/g, '').replace(/[^0-9]/gi, '');
-            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
-            if (formattedValue.length > 19) {
-                formattedValue = formattedValue.substring(0, 19);
-            }
-            e.target.value = formattedValue;
-        }
-
-        function formatExpiryDate(e) {
-            let value = e.target.value.replace(/\D/g, '');
-            if (value.length >= 2) {
-                value = value.substring(0, 2) + '/' + value.substring(2, 4);
-            }
-            e.target.value = value;
-        }
-
-        function validateCardForm() {
-            const cardNumber = document.getElementById('card-number')?.value.replace(/\s/g, '') || '';
-            const expiry = document.getElementById('expiry')?.value.trim() || '';
-            const cvv = document.getElementById('cvv')?.value.trim() || '';
-            const cardholderName = document.getElementById('cardholder-name')?.value.trim() || '';
+        function startEmbeddedPayment() {
+            if (paymentEmbedInitialized) return;
 
             const button = document.getElementById('continue-button');
-            
-            // More lenient validation for better UX
-            const isCardNumberValid = cardNumber.length >= 13 && /^\d+$/.test(cardNumber);
-            const isExpiryValid = expiry.length === 5 && /^\d{2}\/\d{2}$/.test(expiry);
-            const isCvvValid = cvv.length >= 3 && /^\d+$/.test(cvv);
-            const isNameValid = cardholderName.length >= 2;
-            
-            if (isCardNumberValid && isExpiryValid && isCvvValid && isNameValid) {
+            const originalText = button.textContent;
+            const method = selectedPaymentMethod === 'gcash' ? 'gcash' : (selectedPaymentMethod === 'paymaya' ? 'maya_wallet' : 'card');
+
+            button.textContent = 'Loading Checkout...';
+            button.disabled = true;
+
+            const payload = {
+                amount: (function(){
+                    const params = new URLSearchParams(window.location.search);
+                    const plan = (params.get('plan') || 'essential').toLowerCase();
+                    const billing = (params.get('billing') || 'monthly').toLowerCase();
+                    if (plan === 'premium') return 2000;
+                    if (plan === 'essential') return billing === 'yearly' ? 1000 : 199;
+                    return 299;
+                })(),
+                currency: 'PHP',
+                paymentMethod: method,
+                userId: 'current',
+                plan: (new URLSearchParams(window.location.search).get('plan') || 'essential'),
+                essentialType: (new URLSearchParams(window.location.search).get('billing') || 'monthly'),
+                returnBaseUrl: window.location.origin
+            };
+
+            fetch(`${API_BASE}/api/Payment/create-maya-payment`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(async (res) => {
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data?.success) throw new Error(data?.message || 'Failed to create payment');
+
+                paymentUrl = data.paymentUrl || data.checkoutUrl || '';
+                if (!paymentUrl) throw new Error('No payment URL from provider');
+
+                // Open secure popup instead of iframe (Maya sets X-Frame-Options: DENY)
+                const w = 480; const h = 760;
+                const dualScreenLeft = window.screenLeft !== undefined ? window.screenLeft : screen.left;
+                const dualScreenTop = window.screenTop !== undefined ? window.screenTop : screen.top;
+                const width = window.innerWidth ? window.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+                const height = window.innerHeight ? window.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+                const left = ((width / 2) - (w / 2)) + dualScreenLeft;
+                const top = ((height / 2) - (h / 2)) + dualScreenTop;
+                paymentWindow = window.open(paymentUrl, 'mayaCheckout', `scrollbars=yes,width=${w},height=${h},top=${top},left=${left}`);
+
+                paymentEmbedInitialized = true;
+                button.textContent = 'Complete Payment';
                 button.disabled = false;
-                button.classList.remove('bg-gray-300', 'text-gray-500');
-                button.classList.add('bg-black', 'text-white', 'hover:bg-gray-800');
-            } else {
-                button.disabled = true;
-                button.classList.remove('bg-black', 'text-white', 'hover:bg-gray-800');
-                button.classList.add('bg-gray-300', 'text-gray-500');
-            }
+            }).catch((err) => {
+                // Keep user on the page; allow retry
+                console.error(err);
+                button.textContent = originalText;
+                button.disabled = false;
+            });
         }
 
         function continueToNextStep() {
             const button = document.getElementById('continue-button');
-            
             if (button.disabled) return;
 
-                // Add loading animation
-            const originalText = button.textContent;
-                button.textContent = 'Processing...';
-                button.disabled = true;
-                
-                // Simulate payment processing
-                setTimeout(() => {
-                    // Navigate to Step 4 (Review)
-                window.location.href = `/PremiumJourney/Step4?plan=${selectedPlan}&billing=${selectedBilling}&payment=${selectedPaymentMethod}`;
-                }, 2000);
+            if (!paymentEmbedInitialized) {
+                startEmbeddedPayment();
+                return;
+            }
+
+            // Proceed to review
+            window.location.href = `/PremiumJourney/Step4?plan=${selectedPlan}&billing=${selectedBilling}&payment=${selectedPaymentMethod}`;
         }
 
         // Initialize on page load

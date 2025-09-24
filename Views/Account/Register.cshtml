@@ -61,10 +61,10 @@
         <div class="divider"><span>Or continue with</span></div>
 
         <div class="social-buttons">
-            <button class="social-button" style="width:100%">
+            <button class="social-button" style="width:100%" id="google-btn">
                 <i class="fa-brands fa-google social-icon"></i>Google
             </button>
-            <button class="social-button" style="width:100%">
+            <button class="social-button" style="width:100%" id="facebook-btn">
                 <i class="fa-brands fa-facebook-f social-icon"></i>Facebook
             </button>
         </div>
@@ -196,6 +196,18 @@
                 submitBtn.disabled = false;
                 submitBtn.innerText = "Create Account";
             }
+        });
+        // External login handlers
+        document.getElementById('google-btn').addEventListener('click', (e)=>{
+            e.preventDefault();
+            const returnUrl = encodeURIComponent(window.location.origin + '/Auth/ExternalCallback');
+            window.location.href = `${API_BASE}/api/Auth/external-login/google?returnUrl=${returnUrl}`;
+        });
+
+        document.getElementById('facebook-btn').addEventListener('click', (e)=>{
+            e.preventDefault();
+            const returnUrl = encodeURIComponent(window.location.origin + '/Auth/ExternalCallback');
+            window.location.href = `${API_BASE}/api/Auth/external-login/facebook?returnUrl=${returnUrl}`;
         });
     })();
 

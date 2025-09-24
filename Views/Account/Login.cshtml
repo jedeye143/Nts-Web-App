@@ -68,10 +68,10 @@
         <div class="divider"><span>Or continue with</span></div>
 
         <div class="social-buttons">
-            <button class="social-button" style="width:100%">
+            <button id="googleBtn" class="social-button" style="width:100%">
                 <i class="fa-brands fa-google social-icon"></i>Google
             </button>
-            <button class="social-button" style="width:100%">
+            <button id="facebookBtn" class="social-button" style="width:100%">
                 <i class="fa-brands fa-facebook-f social-icon"></i>Facebook
             </button>
         </div>
@@ -120,6 +120,65 @@
             modal.classList.remove('flex');
         }
 
+        // Capture JWT returned from external OAuth redirect (query or hash)
+        (function captureExternalAuthToken() {
+            function parseParams(str) {
+                const params = {};
+                if (!str) return params;
+                str.replace(/^\?|^#/, "").split("&").forEach(kv => {
+                    const [k, v] = kv.split("=");
+                    if (k) params[decodeURIComponent(k)] = decodeURIComponent(v || "");
+                });
+                return params;
+            }
+
+            const query = parseParams(window.location.search);
+            const hash = parseParams(window.location.hash);
+            const token = query.token || query.access_token || hash.access_token;
+            const tokenType = query.tokenType || query.token_type || "Bearer";
+            const nextStep = query.nextStep || hash.nextStep || "profileSetup";
+
+            if (token) {
+                localStorage.setItem("recoverph_jwt", token);
+                // Clean sensitive tokens from URL
+                window.history.replaceState({}, document.title, window.location.pathname);
+
+                // Check if trial expired and redirect to Premium Journey
+                if (nextStep === "payment" || nextStep === "subscription") {
+                    window.location.href = "/PremiumJourney";
+                    return;
+                }
+
+                // Route based on nextStep
+                switch (nextStep) {
+                    case "profileSetup":
+                        window.location.href = "/Account/Profile";
+                        return;
+                    default:
+                        window.location.href = "/Account/Dashboard";
+                        return;
+                }
+            }
+        })();
+
+        // Wire social buttons to API external login endpoints
+        (function hookSocialButtons() {
+            const googleBtn = document.getElementById("googleBtn");
+            const facebookBtn = document.getElementById("facebookBtn");
+            const returnUrl = encodeURIComponent(window.location.origin + "/Account/Login");
+
+            if (googleBtn) {
+                googleBtn.addEventListener("click", () => {
+                    window.location.href = `${API_BASE}/api/Auth/external-login/google?returnUrl=${returnUrl}`;
+                });
+            }
+            if (facebookBtn) {
+                facebookBtn.addEventListener("click", () => {
+                    window.location.href = `${API_BASE}/api/Auth/external-login/facebook?returnUrl=${returnUrl}`;
+                });
+            }
+        })();
+
         (function hookLoginForm() {
             const form = document.getElementById("loginForm");
             const btn = document.getElementById("loginSubmit");
@@ -158,12 +217,20 @@
             }
 
 
+                    // Check if trial expired and redirect to Premium Journey
+                    if (data?.hasUsedFreeTrial && !data?.subscriptionActive) {
+                        // User used free trial but no active subscription - redirect to Premium Journey
+                        window.location.href = "/PremiumJourney";
+                        return;
+                    }
+
                     // redirect based on API respones
                     switch (data?.nextStep) {
                         case "profileSetup":
                             window.location.href = "/Account/Profile";
                             break;
                         case "subscription":
+                        case "payment":
                             window.location.href = "/PremiumJourney";
                             break;
                         default:

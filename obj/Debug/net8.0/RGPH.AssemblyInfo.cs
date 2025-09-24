@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RGPH")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1096c07dcc9c4f29e4f9dc3e99ef161c2626d8dc")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9214a0d4c5f1c83b88f4993d0b6ba389a5da897e")]
 [assembly: System.Reflection.AssemblyProductAttribute("RGPH")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RGPH")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

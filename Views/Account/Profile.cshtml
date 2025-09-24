@@ -79,6 +79,26 @@
                 alert("Error: " + message); // Simple alert for now
             }
 
+            // If redirected from external login, pick token from URL here as well
+            (function captureTokenOnProfile() {
+                function parseParams(str) {
+                    const params = {};
+                    if (!str) return params;
+                    str.replace(/^\?|^#/, "").split("&").forEach(kv => {
+                        const [k, v] = kv.split("=");
+                        if (k) params[decodeURIComponent(k)] = decodeURIComponent(v || "");
+                    });
+                    return params;
+                }
+                const query = parseParams(window.location.search);
+                const hash = parseParams(window.location.hash);
+                const token = query.token || query.access_token || hash.access_token;
+                if (token) {
+                    localStorage.setItem("recoverph_jwt", token);
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+            })();
+
             (function hookProfileForm() {
                 const form = document.getElementById("profileForm");
                 const btn = document.getElementById("profileSubmit");

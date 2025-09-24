@@ -179,6 +179,38 @@
     <script>
         let selectedPlan = 'free'; // Default selection
         let selectedBilling = 'monthly'; // Default billing
+        let currentSubscription = null; // from API
+
+        async function loadCurrentSubscription(){
+            try{
+                const token = localStorage.getItem('recoverph_jwt');
+                if (!token) return;
+                const API_BASE = (window.APP_API_BASE || 'https://localhost:7164').replace(/\/$/, '');
+                const res = await fetch(`${API_BASE}/api/Payment/subscription`, {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) return;
+                const json = await res.json();
+                currentSubscription = json?.data?.currentSubscription || null;
+                
+                // Check if user has used free trial (even if expired)
+                const hasUsedFreeTrial = json?.data?.hasUsedFreeTrial || false;
+                
+                // Hide free trial option if user already used it
+                if (hasUsedFreeTrial) {
+                    const freePlanElement = document.getElementById('free-plan');
+                    if (freePlanElement) {
+                        freePlanElement.style.display = 'none';
+                    }
+                    
+                    // If free was selected, switch to essential
+                    if (selectedPlan === 'free') {
+                        selectPlan('essential');
+                    }
+                }
+            }catch(e){ console.warn('Failed to load subscription', e); }
+        }
 
         // Restore state from URL parameters or localStorage
         function restoreState() {
@@ -186,9 +218,18 @@
             const savedPlan = urlParams.get('plan') || localStorage.getItem('selectedPlan') || 'free';
             const savedBilling = urlParams.get('billing') || localStorage.getItem('selectedBilling') || 'monthly';
             
-            // Restore plan selection
+            // Restore plan selection (but not free if already used)
             if (savedPlan && savedPlan !== 'free') {
                 selectPlan(savedPlan);
+            } else if (savedPlan === 'free') {
+                // Check if free trial was already used
+                const freePlanElement = document.getElementById('free-plan');
+                if (freePlanElement && freePlanElement.style.display === 'none') {
+                    // Free trial was used, default to essential
+                    selectPlan('essential');
+                } else {
+                    selectPlan('free');
+                }
             }
             
             // Restore billing selection for essential plan
@@ -221,6 +262,16 @@
 
         function selectPlan(planType) {
             console.log('selectPlan called with:', planType);
+            // Guard: prevent selecting same active subscription
+            if (currentSubscription && currentSubscription.planType && currentSubscription.billingCycle){
+                const csPlan = (currentSubscription.planType || '').toLowerCase();
+                const csBilling = (currentSubscription.billingCycle || '').toLowerCase();
+                if (planType.toLowerCase() === csPlan){
+                    openFlowModal(`You are already on the ${csPlan.charAt(0).toUpperCase()+csPlan.slice(1)} plan (${csBilling}).`, 'Already Subscribed');
+                    return;
+                }
+            }
+
             selectedPlan = planType;
             
             // Save to localStorage
@@ -252,6 +303,16 @@
 
         function selectBilling(billingType, event) {
             event.stopPropagation(); // Prevent plan selection
+            // Guard: prevent selecting same active subscription for Essential plan
+            if (currentSubscription && currentSubscription.planType && currentSubscription.billingCycle){
+                const csPlan = (currentSubscription.planType || '').toLowerCase();
+                const csBilling = (currentSubscription.billingCycle || '').toLowerCase();
+                if (selectedPlan === 'essential' && csPlan === 'essential' && billingType.toLowerCase() === csBilling){
+                    openFlowModal(`You are already on Essential (${csBilling}).`, 'Already Subscribed');
+                    return;
+                }
+            }
+
             selectedBilling = billingType;
             
             // Save to localStorage
@@ -342,7 +403,7 @@
             console.log('Selected Billing:', selectedBilling);
 
             if (selectedPlan === 'free') {
-                // Save free selection immediately via API, then go to success page
+                // Start free trial via API, then go to success page
                 try {
                     // Prevent duplicate free trial activation if already active
                     const sub = JSON.parse(localStorage.getItem('recoverph_subscription') || 'null');
@@ -365,13 +426,13 @@
                     }
 
                     const API_BASE = 'https://localhost:7164';
-                    const res = await fetch(`${API_BASE}/api/profile/subscription`, {
+                    const res = await fetch(`${API_BASE}/api/Payment/create-free-trial`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                             'Authorization': `Bearer ${token}`
                         },
-                        body: JSON.stringify({ subscriptionType: 'free' })
+                        body: JSON.stringify({ trialDays: 7 })
                     });
 
                     if (!res.ok) {
@@ -420,8 +481,7 @@
 
         // Initialize button text on page load
         document.addEventListener('DOMContentLoaded', function() {
-            restoreState();
-            updateButtonText();
+            loadCurrentSubscription().then(()=>{ restoreState(); updateButtonText(); });
         });
     </script>
 }

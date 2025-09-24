@@ -1,0 +1,25 @@
+# Build and cache
+bin/
+obj/
+.vs/
+
+# Node
+node_modules/
+
+# User-specific
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Logs
+*.log
+
+# Publish outputs
+wwwroot/lib/
+dist/
+
+# Secrets (ensure not committed)
+appsettings.*.local.json
+
+
