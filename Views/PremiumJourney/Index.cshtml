@@ -405,19 +405,6 @@
             if (selectedPlan === 'free') {
                 // Start free trial via API, then go to success page
                 try {
-                    // Prevent duplicate free trial activation if already active
-                    const sub = JSON.parse(localStorage.getItem('recoverph_subscription') || 'null');
-                    const trialIso = localStorage.getItem('recoverph_trialEndsAt');
-                    if (sub && sub.plan === 'free' && trialIso) {
-                        const ends = new Date(trialIso);
-                        if (ends > new Date()) {
-                            openFlowModal(`You already have an active Free Trial until ${ends.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'2-digit' })}.`, 'Free Trial Active');
-                            button.textContent = originalText;
-                            button.disabled = false;
-                            return;
-                        }
-                    }
-
                     const token = localStorage.getItem('recoverph_jwt');
                     if (!token) {
                         alert('Please sign in to continue.');
@@ -437,11 +424,18 @@
 
                     if (!res.ok) {
                         let message = 'Failed to start free trial.';
+                        let title = 'Error';
                         try {
                             const err = await res.json();
                             message = err.message || (err.errors ? err.errors.join(', ') : message);
+                            
+                            // Handle specific free trial already used error
+                            if (message.includes('Free trial already used')) {
+                                message = 'You have already used your free trial. Please choose a paid plan to continue.';
+                                title = 'Free Trial Already Used';
+                            }
                         } catch {}
-                        openFlowModal(message, 'Error', 'Retry', async () => { closeFlowModal(); await continueToNextStep(); });
+                        openFlowModal(message, title, 'OK');
                         button.textContent = originalText;
                         button.disabled = false;
                         return;

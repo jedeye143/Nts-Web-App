@@ -1,6 +1,6 @@
 ﻿@{
     ViewData["Title"] = "Profile";
-    Layout = "_LoginLayout";
+    Layout = "_AuthLayout";
 }
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
@@ -10,8 +10,8 @@
         <img src="/images/NTS LOGO.png" class="w-52 h-52 mx-auto" alt="NTS LOGO" />
 
         <div class="form-header">
-            <h1 class="form-title">Complete Your Profile</h1>
-            <p class="form-subtitle">Help us personalize your protection experience</p>
+            <h1 class="form-title" id="profileTitle">Complete Your Profile</h1>
+            <p class="form-subtitle" id="profileSubtitle">Help us personalize your protection experience</p>
         </div>
 
         <form id="profileForm">
@@ -62,7 +62,7 @@
                 </div>
             </div>
 
-            <button type="submit" id="profileSubmit" class="form-button">Complete Setup</button>
+            <button type="submit" id="profileSubmit" class="form-button">Save Profile</button>
         </form>
     </div>
 </div>
@@ -78,6 +78,18 @@
             function openErrorModal(message) {
                 alert("Error: " + message); // Simple alert for now
             }
+
+            // Update UI based on whether user came from Dashboard
+            (function updateProfileUI() {
+                const cameFromDashboard = document.referrer.includes('/Account/Dashboard') || 
+                                       localStorage.getItem('cameFromDashboard') === 'true';
+                
+                if (cameFromDashboard) {
+                    document.getElementById('profileTitle').textContent = 'Edit Profile';
+                    document.getElementById('profileSubtitle').textContent = 'Update your personal information';
+                    document.getElementById('profileSubmit').textContent = 'Save Changes';
+                }
+            })();
 
             // If redirected from external login, pick token from URL here as well
             (function captureTokenOnProfile() {
@@ -138,17 +150,50 @@
                             const data = await res.json();
                             console.log("Profile setup response:", data);
 
-                            // redirect based on API response
-                            switch (data?.nextStep) {
-                                case "subscription":
-                                    window.location.href = "/PremiumJourney";
-                                    break;
-                                case "dashboard":
-                                    window.location.href = "/Account/Dashboard";
-                                    break;
-                                default:
-                                    window.location.href = "/PremiumJourney";
-                                    break;
+                            // Update localStorage with new user data
+                            const currentUser = JSON.parse(localStorage.getItem("recoverph_user") || "{}");
+                            currentUser.fullName = payload.fullName;
+                            currentUser.displayName = payload.displayName;
+                            currentUser.phoneNumber = payload.phoneNumber;
+                            currentUser.birthDate = payload.birthDate;
+                            currentUser.gender = payload.gender;
+                            localStorage.setItem("recoverph_user", JSON.stringify(currentUser));
+
+                            // Update navbar username immediately if we're staying on the same page
+                            if (window.refreshNavbarUsername) {
+                                window.refreshNavbarUsername();
+                            }
+
+                            // Check if user came from Dashboard (referrer or stored state)
+                            const cameFromDashboard = document.referrer.includes('/Account/Dashboard') || 
+                                                   localStorage.getItem('cameFromDashboard') === 'true';
+                            
+                            // Clear the stored state
+                            localStorage.removeItem('cameFromDashboard');
+
+                            // Smart redirect logic
+                            if (cameFromDashboard) {
+                                // If user came from Dashboard, go back there
+                                window.location.href = "/Account/Dashboard";
+                            } else {
+                                // Otherwise, follow the API's nextStep logic
+                                switch (data?.nextStep) {
+                                    case "subscription":
+                                    case "payment":
+                                        window.location.href = "/PremiumJourney";
+                                        break;
+                                    case "dashboard":
+                                        window.location.href = "/Account/Dashboard";
+                                        break;
+                                    default:
+                                        // If no active subscription, go to Premium Journey
+                                        if (!data?.subscriptionActive) {
+                                            window.location.href = "/PremiumJourney";
+                                        } else {
+                                            window.location.href = "/Account/Dashboard";
+                                        }
+                                        break;
+                                }
                             }
                         } else {
                             let errBody;
@@ -166,7 +211,9 @@
                         openErrorModal("Network error - could not call API.");
                     } finally {
                         btn.disabled = false;
-                        btn.innerText = "Complete Setup";
+                        const cameFromDashboard = document.referrer.includes('/Account/Dashboard') || 
+                                               localStorage.getItem('cameFromDashboard') === 'true';
+                        btn.innerText = cameFromDashboard ? "Save Changes" : "Complete Setup";
                     }
                 });
             })();
