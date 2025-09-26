@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Redirecting to App...</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        @@keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .fallback-link {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .token-info {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="spinner"></div>
+        <h2>Authentication Successful!</h2>
+        <p>Redirecting you back to the RecoverPH app...</p>
+        
+        <div class="token-info">
+            <p><strong>Next Step:</strong> @ViewBag.NextStep</p>
+        </div>
+
+        <a href="@ViewBag.MobileRedirectUrl" class="fallback-link" id="fallbackLink">
+            Open RecoverPH App
+        </a>
+        
+        <p style="margin-top: 1rem; font-size: 0.8rem;">
+            If the app doesn't open automatically, click the link above.
+        </p>
+    </div>
+
+    <script>
+        // Mobile redirect URLs
+        const mobileRedirectUrl = '@Html.Raw(ViewBag.MobileRedirectUrl)';
+        const webDeepLinkUrl = '@Html.Raw(ViewBag.WebDeepLinkUrl)';
+        const token = '@Html.Raw(ViewBag.Token)';
+        const tokenType = '@Html.Raw(ViewBag.TokenType)';
+        const nextStep = '@Html.Raw(ViewBag.NextStep)';
+
+        console.log('Mobile Redirect URL:', mobileRedirectUrl);
+        console.log('Web Deep Link URL:', webDeepLinkUrl);
+        console.log('Token:', token ? 'Present' : 'Missing');
+        console.log('Current URL:', window.location.href);
+
+        // Function to attempt app redirect (only when user clicks)
+        function redirectToApp() {
+            try {
+                console.log('User clicked - attempting app redirect');
+                
+                // Try the custom scheme first (for installed app)
+                window.location.href = mobileRedirectUrl;
+                
+                // Fallback: try to post message to parent window (for WebView)
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({
+                        type: 'oauth_success',
+                        token: token,
+                        tokenType: tokenType,
+                        nextStep: nextStep
+                    }, '*');
+                }
+                
+                // Fallback: try to call native bridge (for hybrid apps)
+                if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.oauth) {
+                    window.webkit.messageHandlers.oauth.postMessage({
+                        token: token,
+                        tokenType: tokenType,
+                        nextStep: nextStep
+                    });
+                }
+                
+                // Android WebView bridge
+                if (window.Android && window.Android.onOAuthSuccess) {
+                    window.Android.onOAuthSuccess(token, tokenType, nextStep);
+                }
+                
+            } catch (error) {
+                console.error('Error redirecting to app:', error);
+            }
+        }
+
+        // DO NOT auto-redirect - let the mobile app detect this URL pattern instead
+        console.log('Page loaded - waiting for mobile app to detect URL or user to click');
+
+        // Update fallback link to trigger redirect when clicked
+        document.getElementById('fallbackLink').onclick = function(e) {
+            e.preventDefault();
+            redirectToApp();
+            return false;
+        };
+
+        // Show a message that the mobile app should detect this page
+        console.log('Mobile app should detect URL pattern: /Auth/MobileRedirect');
+    </script>
+</body>
+</html>
