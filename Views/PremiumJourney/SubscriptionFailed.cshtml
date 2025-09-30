@@ -1,0 +1,69 @@
+@{
+    ViewData["Title"] = "Subscription Failed";
+    Layout = "~/Views/Shared/_PremiumJourneyLayout.cshtml";
+}
+
+<div class="w-full min-h-screen bg-white flex flex-col items-center justify-center px-6 py-12">
+    <div class="max-w-lg w-full bg-white">
+        <!-- Icon -->
+        <div class="w-20 h-20 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-6">
+            <i class="fa-solid fa-circle-xmark text-red-600 text-4xl"></i>
+        </div>
+
+        <!-- Title -->
+        <h1 class="text-3xl font-bold text-center text-gray-900 mb-2">Payment Failed</h1>
+        <p class="text-center text-gray-600 mb-8">There was an error processing your payment. Please try again.</p>
+
+        <!-- Details Card -->
+        <div class="bg-white border border-gray-200 rounded-xl p-6 mb-6">
+            <div class="space-y-3 text-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-600">Plan</span>
+                    <span class="font-medium text-gray-900" id="failed-plan">—</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-600">Billing</span>
+                    <span class="font-medium text-gray-900" id="failed-billing">—</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-600">Transaction No.</span>
+                    <span class="font-mono text-gray-900" id="failed-txn">—</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-col sm:flex-row gap-3">
+            <a href="/PremiumJourney/Index" class="flex-1 text-center px-5 py-3 rounded-lg border border-gray-300 text-gray-800 hover:bg-gray-50">Back to Plans</a>
+            <button id="retry-btn" class="flex-1 px-5 py-3 rounded-lg bg-black text-white hover:bg-gray-800">Retry Payment</button>
+        </div>
+
+        <!-- Help -->
+        <p class="text-center text-xs text-gray-500 mt-6">If the problem persists, please contact support.</p>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const url = new URL(window.location.href);
+        const status = url.searchParams.get('status');
+        const plan = url.searchParams.get('plan');
+        const billing = url.searchParams.get('billing');
+        const txn = url.searchParams.get('transactionId') || url.searchParams.get('transactionid');
+
+        // Fill summary
+        document.getElementById('failed-plan').textContent = plan ? plan.charAt(0).toUpperCase()+plan.slice(1) : 'Unknown';
+        document.getElementById('failed-billing').textContent = billing ? billing.charAt(0).toUpperCase()+billing.slice(1) : '—';
+        if (txn) document.getElementById('failed-txn').textContent = txn;
+
+        // Retry -> route user back to Step2 with preserved plan/billing
+        document.getElementById('retry-btn').addEventListener('click', function(){
+            const next = `/PremiumJourney/Step2?plan=${encodeURIComponent(plan||'essential')}&billing=${encodeURIComponent(billing||'monthly')}`;
+            window.location.href = next;
+        });
+    });
+</script>
+}
+
+

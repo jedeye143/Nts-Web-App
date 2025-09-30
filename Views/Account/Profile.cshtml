@@ -1,6 +1,7 @@
 ﻿@{
     ViewData["Title"] = "Profile";
-    Layout = "_AuthLayout";
+    var withNav = Context.Request.Query["withNav"].ToString() == "1";
+    Layout = withNav ? "_AuthLayout" : "_LoginLayout";
 }
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
@@ -78,6 +79,67 @@
             function openErrorModal(message) {
                 alert("Error: " + message); // Simple alert for now
             }
+
+            // Load existing profile to prefill form
+            (async function loadProfile() {
+                const token = localStorage.getItem("recoverph_jwt");
+                if (!token) {
+                    console.warn("No JWT found. Skipping profile preload.");
+                    return;
+                }
+
+                try {
+                    const res = await fetch(API_BASE + "/api/Profile", {
+                        method: "GET",
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        }
+                    });
+
+                    if (!res.ok) {
+                        console.warn("Failed to load profile:", res.status);
+                        return;
+                    }
+
+                    const data = await res.json();
+
+                    // Persist a lightweight user cache for navbar, etc.
+                    localStorage.setItem("recoverph_user", JSON.stringify(data));
+
+                    const setIfPresent = (id, value) => {
+                        if (value === undefined || value === null) return;
+                        const el = document.getElementById(id);
+                        if (!el) return;
+                        if (id === "gender") {
+                            const normalized = String(value).toLowerCase();
+                            el.value = ["male","female","other","prefernotsay"].includes(normalized)
+                                ? normalized
+                                : "";
+                        } else {
+                            el.value = value;
+                        }
+                    };
+
+                    setIfPresent("fullName", data.FullName || data.fullName);
+                    setIfPresent("displayName", data.DisplayName || data.displayName);
+                    setIfPresent("phoneNumber", data.PhoneNumber || data.phoneNumber);
+                    setIfPresent("birthDate", (data.BirthDate || data.birthDate) || "");
+                    setIfPresent("gender", data.Gender || data.gender);
+
+                    // If user already has profile, switch UI texts to edit mode
+                    if (data.IsProfileComplete || data.isProfileComplete) {
+                        document.getElementById('profileTitle').textContent = 'Edit Profile';
+                        document.getElementById('profileSubtitle').textContent = 'Update your personal information';
+                        document.getElementById('profileSubmit').textContent = 'Save Changes';
+                    }
+
+                    if (window.refreshNavbarUsername) {
+                        window.refreshNavbarUsername();
+                    }
+                } catch (err) {
+                    console.warn("Error loading profile:", err);
+                }
+            })();
 
             // Update UI based on whether user came from Dashboard
             (function updateProfileUI() {

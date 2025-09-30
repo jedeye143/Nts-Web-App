@@ -1,0 +1,76 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SuperAdmin Dashboard</title>
+    
+    <!-- Tailwind CSS -->
+    <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-inter">
+    <!-- SuperAdmin Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <img src="/images/NTS LOGO.png" class="w-8 h-8 mr-3" alt="NTS LOGO" />
+                    <span class="text-xl font-semibold text-gray-900">RecoverPH</span>
+                    <span class="ml-2 bg-red-100 text-red-800 text-xs font-medium px-2 py-1 rounded-full">
+                        SuperAdmin
+                    </span>
+                </div>
+
+                <!-- User Info & Logout -->
+                <div class="flex items-center space-x-4">
+                    <div class="text-sm text-gray-600">
+                        Welcome, <span class="font-medium text-gray-900">@ViewBag.DisplayName</span>
+                    </div>
+                    <form method="post" asp-action="Logout" asp-controller="SuperAdmin" class="inline">
+                        <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm font-medium">
+                            <i class="fa-solid fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        @RenderBody()
+    </main>
+
+    <!-- Scripts -->
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    <script>
+        // Handle logout form submission
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoutForm = document.querySelector('form[action*="Logout"]');
+            if (logoutForm) {
+                logoutForm.addEventListener('submit', function() {
+                    // Clear localStorage tokens
+                    localStorage.removeItem('recoverph_jwt');
+                    localStorage.removeItem('recoverph_user');
+                });
+            }
+        });
+    </script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

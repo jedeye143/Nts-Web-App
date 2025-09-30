@@ -452,13 +452,15 @@
                 return;
             }
 
-            // Prevent choosing the same paid plan again
-            const existingSub = JSON.parse(localStorage.getItem('recoverph_subscription') || 'null');
-            if (existingSub && (selectedPlan === 'essential' || selectedPlan === 'premium') && existingSub.plan === selectedPlan) {
-                openFlowModal(`You are already on the ${selectedPlan.charAt(0).toUpperCase() + selectedPlan.slice(1)} plan.`, 'Already Subscribed');
-                button.textContent = originalText;
-                button.disabled = false;
-                return;
+            // Rely on server-provided currentSubscription to guard duplicates instead of localStorage
+            if (currentSubscription && currentSubscription.planType && (selectedPlan === 'essential' || selectedPlan === 'premium')) {
+                const csPlan = (currentSubscription.planType || '').toLowerCase();
+                if (csPlan === selectedPlan) {
+                    openFlowModal(`You are already on the ${selectedPlan.charAt(0).toUpperCase() + selectedPlan.slice(1)} plan.`, 'Already Subscribed');
+                    button.textContent = originalText;
+                    button.disabled = false;
+                    return;
+                }
             }
 
             // Paid plans → go to Step 2 with parameters

@@ -5,6 +5,10 @@
       "PackagePath": "staticwebassets\\RGPH.t0cd4r9gc7.bundle.scp.css"
     },
     {
+      "Id": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\.well-known\\assetlinks.json",
+      "PackagePath": "staticwebassets\\.well-known\\assetlinks.json"
+    },
+    {
       "Id": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\css\\input.css",
       "PackagePath": "staticwebassets\\css\\input.css"
     },
@@ -251,6 +255,10 @@
     {
       "Id": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\lib\\jquery\\dist\\jquery.min.map",
       "PackagePath": "staticwebassets\\lib\\jquery\\dist\\jquery.min.map"
+    },
+    {
+      "Id": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\web.config",
+      "PackagePath": "staticwebassets\\web.config"
     },
     {
       "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.RGPH.Microsoft.AspNetCore.StaticWebAssetEndpoints.props",

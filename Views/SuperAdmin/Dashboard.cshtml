@@ -1,0 +1,256 @@
+@{
+    ViewData["Title"] = "SuperAdmin Dashboard";
+    Layout = "_SuperAdminLayout";
+}
+
+<script>
+// Send JWT token with all requests
+document.addEventListener('DOMContentLoaded', function() {
+    const token = localStorage.getItem('recoverph_jwt');
+    if (token) {
+        // Set up axios or fetch to include the token
+        const originalFetch = window.fetch;
+        window.fetch = function(...args) {
+            if (args[1]) {
+                args[1].headers = {
+                    ...args[1].headers,
+                    'X-JWT-Token': token
+                };
+            } else {
+                args[1] = {
+                    headers: {
+                        'X-JWT-Token': token
+                    }
+                };
+            }
+            return originalFetch.apply(this, args);
+        };
+    }
+});
+</script>
+
+<div class="w-full">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Dashboard Overview</h1>
+        <p class="mt-2 text-gray-600">Monitor system performance and user activity</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Total Users -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Total Users</p>
+                    <p class="text-3xl font-bold text-gray-900">1,234</p>
+                </div>
+                <div class="bg-blue-100 p-3 rounded-full">
+                    <i class="fa-solid fa-users text-blue-600 text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <span class="text-green-600 text-sm font-medium">+12%</span>
+                <span class="text-gray-500 text-sm">from last month</span>
+            </div>
+        </div>
+
+        <!-- Active Subscriptions -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Active Subscriptions</p>
+                    <p class="text-3xl font-bold text-gray-900">856</p>
+                </div>
+                <div class="bg-green-100 p-3 rounded-full">
+                    <i class="fa-solid fa-credit-card text-green-600 text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <span class="text-green-600 text-sm font-medium">+8%</span>
+                <span class="text-gray-500 text-sm">from last month</span>
+            </div>
+        </div>
+
+        <!-- Total Revenue -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Total Revenue</p>
+                    <p class="text-3xl font-bold text-gray-900">₱45,678</p>
+                </div>
+                <div class="bg-yellow-100 p-3 rounded-full">
+                    <i class="fa-solid fa-chart-line text-yellow-600 text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <span class="text-green-600 text-sm font-medium">+15%</span>
+                <span class="text-gray-500 text-sm">from last month</span>
+            </div>
+        </div>
+
+        <!-- Blocked Attempts -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-gray-600">Blocked Attempts</p>
+                    <p class="text-3xl font-bold text-gray-900">2,847</p>
+                </div>
+                <div class="bg-red-100 p-3 rounded-full">
+                    <i class="fa-solid fa-shield-halved text-red-600 text-xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <span class="text-red-600 text-sm font-medium">-5%</span>
+                <span class="text-gray-500 text-sm">from last month</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Recent Users -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Recent Users</h3>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-blue-100 p-2 rounded-full">
+                                <i class="fa-solid fa-user text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">John Doe</p>
+                                <p class="text-sm text-gray-500">john.doe@email.com</p>
+                            </div>
+                        </div>
+                        <span class="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
+                            Active
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-blue-100 p-2 rounded-full">
+                                <i class="fa-solid fa-user text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">Jane Smith</p>
+                                <p class="text-sm text-gray-500">jane.smith@email.com</p>
+                            </div>
+                        </div>
+                        <span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2 py-1 rounded-full">
+                            Trial
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-blue-100 p-2 rounded-full">
+                                <i class="fa-solid fa-user text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">Mike Johnson</p>
+                                <p class="text-sm text-gray-500">mike.johnson@email.com</p>
+                            </div>
+                        </div>
+                        <span class="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
+                            Active
+                        </span>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <button class="w-full text-center text-blue-600 hover:text-blue-700 font-medium">
+                        View All Users
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Status -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">System Status</h3>
+            </div>
+            <div class="p-6">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-green-100 p-2 rounded-full">
+                                <i class="fa-solid fa-server text-green-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">API Server</p>
+                                <p class="text-sm text-gray-500">RecoverPH API</p>
+                            </div>
+                        </div>
+                        <span class="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
+                            Online
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-green-100 p-2 rounded-full">
+                                <i class="fa-solid fa-database text-green-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">Database</p>
+                                <p class="text-sm text-gray-500">SQL Server</p>
+                            </div>
+                        </div>
+                        <span class="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
+                            Online
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-green-100 p-2 rounded-full">
+                                <i class="fa-solid fa-credit-card text-green-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">Payment Gateway</p>
+                                <p class="text-sm text-gray-500">Maya Payments</p>
+                            </div>
+                        </div>
+                        <span class="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
+                            Online
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-green-100 p-2 rounded-full">
+                                <i class="fa-solid fa-envelope text-green-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">Email Service</p>
+                                <p class="text-sm text-gray-500">Brevo SMTP</p>
+                            </div>
+                        </div>
+                        <span class="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full">
+                            Online
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="mt-8 bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button class="flex items-center justify-center space-x-2 bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>Add User</span>
+            </button>
+            <button class="flex items-center justify-center space-x-2 bg-green-600 text-white px-4 py-3 rounded-lg hover:bg-green-700 transition-colors">
+                <i class="fa-solid fa-chart-bar"></i>
+                <span>View Reports</span>
+            </button>
+            <button class="flex items-center justify-center space-x-2 bg-purple-600 text-white px-4 py-3 rounded-lg hover:bg-purple-700 transition-colors">
+                <i class="fa-solid fa-cog"></i>
+                <span>System Settings</span>
+            </button>
+        </div>
+    </div>
+</div>

@@ -139,7 +139,7 @@ scroll-behavior: smooth;
         color: #333;
     }
 
-/* Push page content below fixed navbar on public layout */
+/* Push page content below fixed navbar on public layout only */
 body.public-layout nav {
   position: fixed;
   top: 0;
@@ -150,6 +150,14 @@ body.public-layout nav {
 body.public-layout > .container,
 body.public-layout main {
   padding-top: 6rem; /* accounts for nav height (approx 56-64px + spacing) */
+}
+
+/* Ensure auth layout and superadmin layout are not affected */
+body:not(.public-layout) nav {
+  position: static;
+}
+body:not(.public-layout) main {
+  padding-top: 0;
 }
 
 .checkbox-container {

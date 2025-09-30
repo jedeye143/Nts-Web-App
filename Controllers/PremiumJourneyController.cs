@@ -33,5 +33,10 @@ namespace RGPH.Controllers
         {
             return View();
         }
+
+        public IActionResult SubscriptionFailed()
+        {
+            return View();
+        }
     }
 }

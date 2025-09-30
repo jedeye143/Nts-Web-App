@@ -467,3 +467,11 @@ C:\Users\testuser.TAGOY.001\Desktop\nts-rgph-web-app\obj\Debug\net8.0\refint\RGP
 C:\Users\testuser.TAGOY.001\Desktop\nts-rgph-web-app\obj\Debug\net8.0\RGPH.pdb
 C:\Users\testuser.TAGOY.001\Desktop\nts-rgph-web-app\obj\Debug\net8.0\RGPH.genruntimeconfig.cache
 C:\Users\testuser.TAGOY.001\Desktop\nts-rgph-web-app\obj\Debug\net8.0\ref\RGPH.dll
+C:\Users\testuser.TAGOY.001\Desktop\nts-rgph-web-app\bin\Debug\net8.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+C:\Users\testuser.TAGOY.001\Desktop\nts-rgph-web-app\bin\Debug\net8.0\Microsoft.IdentityModel.Abstractions.dll
+C:\Users\testuser.TAGOY.001\Desktop\nts-rgph-web-app\bin\Debug\net8.0\Microsoft.IdentityModel.JsonWebTokens.dll
+C:\Users\testuser.TAGOY.001\Desktop\nts-rgph-web-app\bin\Debug\net8.0\Microsoft.IdentityModel.Logging.dll
+C:\Users\testuser.TAGOY.001\Desktop\nts-rgph-web-app\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.dll
+C:\Users\testuser.TAGOY.001\Desktop\nts-rgph-web-app\bin\Debug\net8.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+C:\Users\testuser.TAGOY.001\Desktop\nts-rgph-web-app\bin\Debug\net8.0\Microsoft.IdentityModel.Tokens.dll
+C:\Users\testuser.TAGOY.001\Desktop\nts-rgph-web-app\bin\Debug\net8.0\System.IdentityModel.Tokens.Jwt.dll

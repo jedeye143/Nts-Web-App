@@ -154,6 +154,14 @@
                     case "profileSetup":
                         window.location.href = "/Account/Profile";
                         return;
+                    case "superadmin":
+                        const token = localStorage.getItem('recoverph_jwt');
+                        if (token) {
+                            window.location.href = `/SuperAdmin/Dashboard?token=${encodeURIComponent(token)}`;
+                        } else {
+                            window.location.href = "/SuperAdmin/Dashboard";
+                        }
+                        return;
                     default:
                         window.location.href = "/Account/Dashboard";
                         return;
@@ -232,6 +240,14 @@
                         case "subscription":
                         case "payment":
                             window.location.href = "/PremiumJourney";
+                            break;
+                        case "superadmin":
+                            const token = localStorage.getItem('recoverph_jwt');
+                            if (token) {
+                                window.location.href = `/SuperAdmin/Dashboard?token=${encodeURIComponent(token)}`;
+                            } else {
+                                window.location.href = "/SuperAdmin/Dashboard";
+                            }
                             break;
                         default:
                             window.location.href = "/Account/Dashboard";

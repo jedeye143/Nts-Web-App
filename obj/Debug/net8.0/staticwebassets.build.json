@@ -1,6 +1,6 @@
 {
   "Version": 1,
-  "Hash": "ElQTRuSRrHc9RZLMwVxkuI9pPdqqglrzGy8T4GLNXQw=",
+  "Hash": "8O+wsloPJYY85YlCw5/D9EJ3JwKYjJBTYguQpEvgzSU=",
   "Source": "RGPH",
   "BasePath": "_content/RGPH",
   "Mode": "Default",
@@ -59,6 +59,27 @@
       "OriginalItemSpec": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\obj\\Debug\\net8.0\\scopedcss\\projectbundle\\RGPH.bundle.scp.css"
     },
     {
+      "Identity": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\.well-known\\assetlinks.json",
+      "SourceId": "RGPH",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\",
+      "BasePath": "_content/RGPH",
+      "RelativePath": ".well-known/assetlinks#[.{fingerprint}]?.json",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "Fingerprint": "hz9lzuqoe1",
+      "Integrity": "zQC/KIm7XCBLPPtjxDRzyUBDiReFPKw1vV2OFhdfaQM=",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\.well-known\\assetlinks.json"
+    },
+    {
       "Identity": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\css\\input.css",
       "SourceId": "RGPH",
       "SourceType": "Discovered",
@@ -94,8 +115,8 @@
       "RelatedAsset": "",
       "AssetTraitName": "",
       "AssetTraitValue": "",
-      "Fingerprint": "d3f0cxx4z1",
-      "Integrity": "aQw0/DSum59gYSlevVxvCALvkatjc/Dnl8HGodBRc7Y=",
+      "Fingerprint": "2e8oc0f7gm",
+      "Integrity": "hoM9W8FDBzyV/bi+s0/9jydZ669jEwpFA/2ovLcmvcU=",
       "CopyToOutputDirectory": "Never",
       "CopyToPublishDirectory": "PreserveNewest",
       "OriginalItemSpec": "wwwroot\\css\\site.css"
@@ -1359,9 +1380,112 @@
       "CopyToOutputDirectory": "Never",
       "CopyToPublishDirectory": "PreserveNewest",
       "OriginalItemSpec": "wwwroot\\lib\\jquery\\LICENSE.txt"
+    },
+    {
+      "Identity": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\web.config",
+      "SourceId": "RGPH",
+      "SourceType": "Discovered",
+      "ContentRoot": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\",
+      "BasePath": "_content/RGPH",
+      "RelativePath": "web#[.{fingerprint}]?.config",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "AssetMergeBehavior": "",
+      "AssetMergeSource": "",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "Fingerprint": "p7l3syt5i0",
+      "Integrity": "JQKoYKbOOuA9T8Ch6QrwoWRtGJOiA4kQsJKjiH66vkY=",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot\\web.config"
     }
   ],
   "Endpoints": [
+    {
+      "Route": ".well-known/assetlinks.hz9lzuqoe1.json",
+      "AssetFile": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\.well-known\\assetlinks.json",
+      "Selectors": [],
+      "ResponseHeaders": [
+        {
+          "Name": "Accept-Ranges",
+          "Value": "bytes"
+        },
+        {
+          "Name": "Content-Length",
+          "Value": "348"
+        },
+        {
+          "Name": "Content-Type",
+          "Value": "application/json"
+        },
+        {
+          "Name": "ETag",
+          "Value": "\"zQC/KIm7XCBLPPtjxDRzyUBDiReFPKw1vV2OFhdfaQM=\""
+        },
+        {
+          "Name": "Last-Modified",
+          "Value": "Mon, 29 Sep 2025 02:23:26 GMT"
+        },
+        {
+          "Name": "Cache-Control",
+          "Value": "max-age=31536000, immutable"
+        }
+      ],
+      "EndpointProperties": [
+        {
+          "Name": "fingerprint",
+          "Value": "hz9lzuqoe1"
+        },
+        {
+          "Name": "label",
+          "Value": ".well-known/assetlinks.json"
+        },
+        {
+          "Name": "integrity",
+          "Value": "sha256-zQC/KIm7XCBLPPtjxDRzyUBDiReFPKw1vV2OFhdfaQM="
+        }
+      ]
+    },
+    {
+      "Route": ".well-known/assetlinks.json",
+      "AssetFile": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\.well-known\\assetlinks.json",
+      "Selectors": [],
+      "ResponseHeaders": [
+        {
+          "Name": "Accept-Ranges",
+          "Value": "bytes"
+        },
+        {
+          "Name": "Content-Length",
+          "Value": "348"
+        },
+        {
+          "Name": "Content-Type",
+          "Value": "application/json"
+        },
+        {
+          "Name": "ETag",
+          "Value": "\"zQC/KIm7XCBLPPtjxDRzyUBDiReFPKw1vV2OFhdfaQM=\""
+        },
+        {
+          "Name": "Last-Modified",
+          "Value": "Mon, 29 Sep 2025 02:23:26 GMT"
+        },
+        {
+          "Name": "Cache-Control",
+          "Value": "no-cache"
+        }
+      ],
+      "EndpointProperties": [
+        {
+          "Name": "integrity",
+          "Value": "sha256-zQC/KIm7XCBLPPtjxDRzyUBDiReFPKw1vV2OFhdfaQM="
+        }
+      ]
+    },
     {
       "Route": "css/input.6h6v874upz.css",
       "AssetFile": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\css\\input.css",
@@ -1445,6 +1569,51 @@
       ]
     },
     {
+      "Route": "css/site.2e8oc0f7gm.css",
+      "AssetFile": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\css\\site.css",
+      "Selectors": [],
+      "ResponseHeaders": [
+        {
+          "Name": "Accept-Ranges",
+          "Value": "bytes"
+        },
+        {
+          "Name": "Content-Length",
+          "Value": "5475"
+        },
+        {
+          "Name": "Content-Type",
+          "Value": "text/css"
+        },
+        {
+          "Name": "ETag",
+          "Value": "\"hoM9W8FDBzyV/bi+s0/9jydZ669jEwpFA/2ovLcmvcU=\""
+        },
+        {
+          "Name": "Last-Modified",
+          "Value": "Tue, 30 Sep 2025 07:46:12 GMT"
+        },
+        {
+          "Name": "Cache-Control",
+          "Value": "max-age=31536000, immutable"
+        }
+      ],
+      "EndpointProperties": [
+        {
+          "Name": "fingerprint",
+          "Value": "2e8oc0f7gm"
+        },
+        {
+          "Name": "label",
+          "Value": "css/site.css"
+        },
+        {
+          "Name": "integrity",
+          "Value": "sha256-hoM9W8FDBzyV/bi+s0/9jydZ669jEwpFA/2ovLcmvcU="
+        }
+      ]
+    },
+    {
       "Route": "css/site.css",
       "AssetFile": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\css\\site.css",
       "Selectors": [],
@@ -1455,7 +1624,7 @@
         },
         {
           "Name": "Content-Length",
-          "Value": "5609"
+          "Value": "5475"
         },
         {
           "Name": "Content-Type",
@@ -1463,11 +1632,11 @@
         },
         {
           "Name": "ETag",
-          "Value": "\"aQw0/DSum59gYSlevVxvCALvkatjc/Dnl8HGodBRc7Y=\""
+          "Value": "\"hoM9W8FDBzyV/bi+s0/9jydZ669jEwpFA/2ovLcmvcU=\""
         },
         {
           "Name": "Last-Modified",
-          "Value": "Tue, 23 Sep 2025 05:50:39 GMT"
+          "Value": "Tue, 30 Sep 2025 07:46:12 GMT"
         },
         {
           "Name": "Cache-Control",
@@ -1477,52 +1646,7 @@
       "EndpointProperties": [
         {
           "Name": "integrity",
-          "Value": "sha256-aQw0/DSum59gYSlevVxvCALvkatjc/Dnl8HGodBRc7Y="
-        }
-      ]
-    },
-    {
-      "Route": "css/site.d3f0cxx4z1.css",
-      "AssetFile": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\css\\site.css",
-      "Selectors": [],
-      "ResponseHeaders": [
-        {
-          "Name": "Accept-Ranges",
-          "Value": "bytes"
-        },
-        {
-          "Name": "Content-Length",
-          "Value": "5609"
-        },
-        {
-          "Name": "Content-Type",
-          "Value": "text/css"
-        },
-        {
-          "Name": "ETag",
-          "Value": "\"aQw0/DSum59gYSlevVxvCALvkatjc/Dnl8HGodBRc7Y=\""
-        },
-        {
-          "Name": "Last-Modified",
-          "Value": "Tue, 23 Sep 2025 05:50:39 GMT"
-        },
-        {
-          "Name": "Cache-Control",
-          "Value": "max-age=31536000, immutable"
-        }
-      ],
-      "EndpointProperties": [
-        {
-          "Name": "fingerprint",
-          "Value": "d3f0cxx4z1"
-        },
-        {
-          "Name": "label",
-          "Value": "css/site.css"
-        },
-        {
-          "Name": "integrity",
-          "Value": "sha256-aQw0/DSum59gYSlevVxvCALvkatjc/Dnl8HGodBRc7Y="
+          "Value": "sha256-hoM9W8FDBzyV/bi+s0/9jydZ669jEwpFA/2ovLcmvcU="
         }
       ]
     },
@@ -6607,6 +6731,88 @@
         {
           "Name": "integrity",
           "Value": "sha256-4yF96v3nurbB5eoKmzOYw+bRg1U+YW7r+shyW97ci8I="
+        }
+      ]
+    },
+    {
+      "Route": "web.config",
+      "AssetFile": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\web.config",
+      "Selectors": [],
+      "ResponseHeaders": [
+        {
+          "Name": "Accept-Ranges",
+          "Value": "bytes"
+        },
+        {
+          "Name": "Content-Length",
+          "Value": "434"
+        },
+        {
+          "Name": "Content-Type",
+          "Value": "application/octet-stream"
+        },
+        {
+          "Name": "ETag",
+          "Value": "\"JQKoYKbOOuA9T8Ch6QrwoWRtGJOiA4kQsJKjiH66vkY=\""
+        },
+        {
+          "Name": "Last-Modified",
+          "Value": "Mon, 29 Sep 2025 02:23:26 GMT"
+        },
+        {
+          "Name": "Cache-Control",
+          "Value": "no-cache"
+        }
+      ],
+      "EndpointProperties": [
+        {
+          "Name": "integrity",
+          "Value": "sha256-JQKoYKbOOuA9T8Ch6QrwoWRtGJOiA4kQsJKjiH66vkY="
+        }
+      ]
+    },
+    {
+      "Route": "web.p7l3syt5i0.config",
+      "AssetFile": "C:\\Users\\testuser.TAGOY.001\\Desktop\\nts-rgph-web-app\\wwwroot\\web.config",
+      "Selectors": [],
+      "ResponseHeaders": [
+        {
+          "Name": "Accept-Ranges",
+          "Value": "bytes"
+        },
+        {
+          "Name": "Content-Length",
+          "Value": "434"
+        },
+        {
+          "Name": "Content-Type",
+          "Value": "application/octet-stream"
+        },
+        {
+          "Name": "ETag",
+          "Value": "\"JQKoYKbOOuA9T8Ch6QrwoWRtGJOiA4kQsJKjiH66vkY=\""
+        },
+        {
+          "Name": "Last-Modified",
+          "Value": "Mon, 29 Sep 2025 02:23:26 GMT"
+        },
+        {
+          "Name": "Cache-Control",
+          "Value": "max-age=31536000, immutable"
+        }
+      ],
+      "EndpointProperties": [
+        {
+          "Name": "fingerprint",
+          "Value": "p7l3syt5i0"
+        },
+        {
+          "Name": "label",
+          "Value": "web.config"
+        },
+        {
+          "Name": "integrity",
+          "Value": "sha256-JQKoYKbOOuA9T8Ch6QrwoWRtGJOiA4kQsJKjiH66vkY="
         }
       ]
     }
